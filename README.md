@@ -1,0 +1,44 @@
+# BLACKOUT 72
+
+**72 uur. Geen stroom. Wat betekent dat voor jou?**
+
+Onafhankelijke Nederlandse oefenomgeving voor huishoudens. De tijdlijn beschrijft een gekozen scenario. Raadpleeg bij echte incidenten officiële informatie. Zie ook [Wat zit er in een noodpakket?](https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/veiligheidsregios-en-crisisbeheersing/wat-zit-er-in-een-noodpakket).
+
+## Starten
+
+Gebruik Node 24 en npm. Voer in de projectmap het volgende uit.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open de getoonde lokale URL. Start de simulatie, kies eventueel een gemeente, controleer de voorbeeldwaarden en open de tijdlijn. De route Voorbereiding opent direct het rapport voor 72 uur na invoer. Kies bij afdrukken voor Opslaan als pdf als je browser dit ondersteunt.
+
+## Verifiëren
+
+```sh
+npm run lint
+npm run check
+npm test
+npm run build
+npx playwright install --with-deps chromium
+npm run e2e
+```
+
+Met de variabele CHROMIUM kun je een bestaande Chromium-binary kiezen. De browsertests gebruiken de productieversie. Start die zelf met `npx vite preview`. Open de site via HTTPS of localhost en wacht op de datum van de offline kopie in de voettekst. Herlaad daarna zonder netwerk. De kaartlagen worden meegeleverd. Alleen de PDOK-zoekdienst en externe links vereisen internet.
+
+## Publiceren
+
+1. Geef onder Settings → Actions → General toestemming voor de gebruikte GitHub Actions.
+2. Kies Settings → Pages → Build and deployment → Source → GitHub Actions. Controleer onder Environments dat main naar github-pages mag publiceren.
+3. Push naar main of kies Actions → BLACKOUT 72 → Run workflow → main. Controleer de stappen verify en publish. Bij publicatie heeft alleen publish de rechten pages:write en id-token:write.
+4. Controleer de URL uit de deploy-stap, ook na herladen op #rapport en offline. De standaard projectroute is https://fathom-web.github.io/blackout72/.
+
+Het standaardpad is relatief. Stel indien nodig DEPLOY_BASE in bij de build en serveer dist op dat pad. Voor blackout72.novyxforge.com voeg je onder Pages het geverifieerde domein toe, stel je een CNAME voor blackout72 in naar fathom-web.github.io en activeer je HTTPS zodra het certificaat klaar is. De relatieve build kan blijven staan. Browseropslag verhuist niet mee tussen domeinen.
+
+## Reikwijdte
+
+Inclusief 12 scenario's, 13 woningobjecten, vergelijking, verbruiksanalyse, 342 gemeenten en 25 veiligheidsregio's uit 2025, CBS-context uit 2024 en een persoonlijk rapport. Geen actuele noodmeldingen, geverifieerde steunpuntendatabase, automatische netbeheerder- of waterbedrijfstoewijzing of landelijk dekkende gemeentelijke crisislinks. De toegankelijkheid is gedeeltelijk automatisch getest. Een onafhankelijke WCAG-audit ontbreekt.
+
+[Architectuur](ARCHITECTURE.md) · [Berekeningen](SIMULATION-METHODOLOGY.md) · [Bronnen](SOURCES.md) · [Databeheer](DATA-GOVERNANCE.md) · [Vervolg](ROADMAP.md) · [Bijdragen](CONTRIBUTING.md) · [Wijzigingen](CHANGELOG.md)
