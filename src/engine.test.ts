@@ -54,3 +54,63 @@ test("Rijksoverheid cash recommendation is distinct from stock", () => {
   expect(s.cashAdvice).toBe(130);
   expect(s.h.cash).toBe(0);
 });
+test("tap interruption consumes only from the selected hour", () => {
+  const h = { draw: false, tapStop: 12 };
+  expect(run(12, h).water).toBe(12);
+  expect(run(24, h).water).toBe(9);
+  expect(run(24, h).depletion).toBe(60);
+  expect(run(24, { ...h, otherWater: 48, hygiene: 8 }).water).toBe(9);
+  expect(run(48, { ...h, tapStop: 0, pressure: 1 }).water).toBe(12);
+});
+test("environment, weather, thermal bounds and recovery", () => {
+  expect(run(0, { start: 23 }).light).toBeLessThan(run(0, { start: 8 }).light);
+  expect(run(4, { start: 23 }).clock).toBe(3);
+  expect(run(12, { start: 0, weather: "Regen" }).radiation).toBeLessThan(
+    run(12, { start: 0 }).radiation,
+  );
+  expect(run(12, { outdoor: 0, insulation: "Goed" }).room).toBeGreaterThan(
+    run(12, { outdoor: 0, insulation: "Matig" }).room,
+  );
+  expect(run(8, { doors: 12 }).fridge).toBeGreaterThan(
+    run(8, { doors: 0 }).fridge,
+  );
+  expect(run(10, { backup: 2 }).fridge).toBe(4);
+  expect(run(12, { restore: 8 }).freezer).toBeLessThan(
+    run(8, { restore: 8 }).freezer,
+  );
+  for (const scenario of names)
+    for (const t of [0, 1, 24, 72, 168]) {
+      const a = simulate(defaults, scenario, t);
+      expect(a.range[0]).toBeLessThanOrEqual(a.room);
+      expect(a.range[1]).toBeGreaterThanOrEqual(a.room);
+      expect(a.events.every((e) => e.at <= t)).toBe(true);
+    }
+});
+test("network and phone have separate continuity", () => {
+  expect(run(1).fixedOnline).toBe(false);
+  expect(run(1).network).toBe(true);
+  expect(run(4, { tower: 4 }).network).toBe(false);
+  expect(run(4, { tower: 4, restore: 3 }).network).toBe(true);
+  expect(run(35, { phoneWatts: 1 }).phone).toBe(0);
+  expect(run(72, { bank: 120 }).phone).toBe(100);
+  expect(run(12, { pets: 2, petFood: 5 }).petRemaining).toBe(3);
+});
+test("four and six character lookups use only the public postcode fields", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        response: { docs: [{ postcode: "1012JS", gemeentecode: "0363" }] },
+      }),
+    });
+  vi.stubGlobal("fetch", fetch);
+  try {
+    for (const code of ["1012", "1012 JS"])
+      expect(await lookup(code)).toBe("0363");
+    expect(fetch.mock.calls[0][0]).toContain("q=1012*");
+    expect(fetch.mock.calls[1][0]).toContain("q=1012JS&");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

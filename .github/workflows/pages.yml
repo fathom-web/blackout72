@@ -9,6 +9,7 @@ permissions:
 jobs:
   verify:
     outputs:
+      entry: ${{ steps.site.outputs.entry }}
       pages: ${{ steps.site.outputs.enabled }}
     runs-on: ubuntu-latest
     steps:
@@ -29,6 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          echo "entry=$(grep -oE 'assets/index-[a-zA-Z0-9_-]+.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
           enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
           if [ "$enabled" != "true" ]; then
@@ -42,6 +44,7 @@ jobs:
     needs: verify
     if: needs.verify.outputs.pages == 'true'
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -50,5 +53,11 @@ jobs:
     concurrency: pages
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Controleer de gepubliceerde versie
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+          ENTRY: ${{ needs.verify.outputs.entry }}
+        run: node scripts/check-pages.mjs "$SITE"
