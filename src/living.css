@@ -1,0 +1,613 @@
+.living {
+  max-width: 1450px;
+  padding-top: 26px;
+  width: 92%;
+}
+.living > h1 {
+  position: absolute;
+  clip-path: inset(100%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.experience {
+  position: relative;
+  min-width: 0;
+}
+.wide {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  z-index: 10;
+  overflow: auto;
+  padding: 16px 5% 50px;
+}
+body:has(.wide) {
+  overflow: hidden;
+}
+.simtop,
+.transport,
+.scenechoices,
+.viewbar,
+.skytime,
+.replay {
+  display: flex;
+  align-items: center;
+}
+.simtop {
+  gap: 16px;
+  padding: 8px 0;
+}
+.simtop strong {
+  font-size: clamp(24px, 3vw, 40px);
+  margin-right: auto;
+  letter-spacing: -0.04em;
+}
+.simtop label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.simtop select {
+  margin: 0;
+  max-width: 258px;
+}
+.simtop button,
+.transport button,
+.transport select {
+  padding: 9px;
+  min-width: 42px;
+}
+.viewbar {
+  border-bottom: 1px solid var(--line);
+  margin: 10px 0 0;
+  gap: clamp(4px, 1.8vw, 32px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.viewbar button,
+.scenechoices button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+  padding: 10px 4px;
+  font-weight: 550;
+}
+.viewbar button[aria-pressed="true"],
+.scenechoices button[aria-pressed="true"] {
+  border-bottom-color: var(--amber);
+  color: var(--amber);
+}
+.viewbar button:focus-visible,
+.scenechoices button:focus-visible {
+  outline-offset: -3px;
+}
+.timeline {
+  position: sticky;
+  top: 0;
+  background: var(--ink);
+  z-index: 3;
+  padding: 16px 0 0;
+  border-bottom: 1px solid #2a4158;
+}
+.transport {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.transport strong {
+  font-size: 23px;
+  margin-right: 8px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.transport label {
+  margin-left: auto;
+}
+.transport button {
+  background: transparent;
+  border-color: transparent;
+}
+.transport button.go,
+.transport button:hover {
+  background: var(--amber);
+  color: var(--ink);
+  border-radius: 50%;
+}
+.transport button:disabled {
+  opacity: 0.45;
+}
+.transport button svg {
+  width: 21px;
+}
+.track {
+  position: relative;
+  margin: 0 10px;
+}
+.track i {
+  position: absolute;
+  top: 31px;
+  height: 7px;
+  width: 2px;
+  background: #a0bfda;
+  pointer-events: none;
+}
+.track input {
+  width: calc(100% + 20px);
+  margin-left: -10px;
+  height: 44px;
+  display: block;
+}
+.street {
+  position: relative;
+  background: #091b2b;
+}
+.panorama {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.panorama svg {
+  display: block;
+  width: 100%;
+  min-width: 690px;
+}
+.street .skytime,
+.street .replay {
+  position: absolute;
+  top: 14px;
+  background: #071322ef;
+  gap: 9px;
+  padding: 8px 14px;
+  border: 1px solid #71859c;
+  border-radius: 5px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.skytime {
+  left: 16px;
+}
+.street .replay {
+  right: 16px;
+  color: var(--amber);
+}
+.street .replay:disabled {
+  color: #fff;
+  cursor: default;
+}
+.scenechoices {
+  padding: 0 20px;
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.street p {
+  padding: 16px 20px;
+  margin: 0;
+  max-width: none;
+}
+.street small,
+.inspector small {
+  display: block;
+  margin-top: 8px;
+}
+.powerfade,
+#town,
+.orb,
+.tram,
+.panorama stop,
+.model img {
+  transition:
+    opacity 0.55s,
+    filter 0.6s,
+    transform 0.6s,
+    stop-color 0.6s,
+    cx 0.55s,
+    cy 0.55s;
+}
+.metrics {
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0 26px;
+}
+.metrics > div {
+  border-left: 2px solid #3b536d;
+  padding-left: 14px;
+}
+.explain,
+.cut,
+.phoneRow,
+.coolers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+  margin-top: 28px;
+}
+.explain h2,
+.explain h3 {
+  margin: 0 0 18px;
+  font-size: 23px;
+}
+.explain details {
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  background: none;
+  margin: 0;
+  border-radius: 0;
+}
+.explain summary {
+  font-size: 16px;
+}
+.cut {
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.model {
+  position: relative;
+}
+.model img {
+  display: block;
+  width: 100%;
+}
+.unlit img {
+  filter: brightness(0.67) saturate(0.73);
+}
+.model button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  padding: 0;
+  width: clamp(28px, 2.4vw, 39px);
+  min-height: 0;
+  aspect-ratio: 1;
+  border: 1px solid #8fccff;
+  color: #b1dfff;
+  background: #071828;
+  box-shadow: 0 2px 6px #0008;
+}
+.model .inactive {
+  color: #ddd;
+  border: 1px dashed #fff;
+  background: #212732ed;
+}
+.model button[aria-pressed="true"] {
+  background: var(--amber);
+  border: 2px solid #fff;
+  color: #111;
+}
+.model button:focus-visible {
+  z-index: 1;
+}
+.linksMap {
+  overflow: auto;
+}
+.linksMap .graph {
+  min-width: 650px;
+  height: 410px;
+}
+.graph button {
+  font-size: 14px;
+  min-height: 42px;
+}
+.phoneRow {
+  grid-template-columns: minmax(210px, 270px) 1fr;
+  max-width: 760px;
+  margin: 30px auto;
+}
+.phone {
+  border: 5px solid #49637d;
+  border-radius: 30px;
+  padding: 25px 14px;
+  display: grid;
+  gap: 10px;
+  background: #0b1c2f;
+}
+meter {
+  width: 100%;
+  height: 28px;
+  display: block;
+}
+.bottles {
+  display: flex;
+  gap: 2%;
+  margin: 36px 0 10px;
+}
+.bottles i {
+  height: clamp(65px, 9vw, 108px);
+  width: 7%;
+  border: 2px solid #77a6c8;
+  border-radius: 30% 30% 12% 12%;
+  display: flex;
+  align-items: end;
+  position: relative;
+  background: #244056;
+}
+.bottles i:before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 30%;
+  width: 40%;
+  height: 10%;
+  background: #83bcdf;
+}
+.bottles span {
+  width: 100%;
+  background: #52b9f1;
+  border-radius: inherit;
+  transition: height 0.3s;
+}
+.compare {
+  align-items: start;
+  margin-top: 24px;
+}
+@media (max-width: 1100px) {
+  .cut {
+    grid-template-columns: 1fr;
+  }
+  .model {
+    max-width: 800px;
+  }
+  .viewbar {
+    gap: 12px;
+  }
+  .graph button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .living {
+    padding-top: 16px;
+    width: 93%;
+  }
+  .simtop {
+    gap: 8px;
+  }
+  .simtop strong {
+    font-size: 20px;
+  }
+  .simtop label {
+    font-size: 0;
+    min-width: 0;
+    gap: 0;
+  }
+  .simtop select {
+    font-size: 14px;
+    padding: 7px;
+    min-width: 0;
+  }
+  .viewbar {
+    font-size: 15px;
+    gap: 16px;
+    margin: 0;
+  }
+  .timeline {
+    padding: 6px 0 0;
+  }
+  .transport {
+    gap: 2px;
+  }
+  .transport strong {
+    font-size: 18px;
+    margin-right: auto;
+  }
+  .transport button {
+    min-width: 36px;
+    padding: 6px;
+  }
+  .transport select {
+    padding: 5px;
+    font-size: 14px;
+  }
+  .transport label {
+    font-size: 13px;
+  }
+  .street .skytime,
+  .street .replay {
+    font-size: 12px;
+    top: 6px;
+    min-height: 36px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  .skytime {
+    left: 6px;
+  }
+  .street .replay {
+    right: 6px;
+  }
+  .scenechoices {
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 0 6px;
+  }
+  .street p {
+    font-size: 15px;
+    padding: 12px;
+  }
+  .explain,
+  .phoneRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .phone {
+    max-width: 280px;
+    margin: auto;
+  }
+  .inspector select {
+    max-width: 100%;
+  }
+  .living .metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .model button {
+    width: 27px;
+  }
+  .model button svg {
+    width: 15px;
+  }
+  .wide {
+    padding: 5px 3% 30px;
+  }
+  .coolers {
+    gap: 12px;
+  }
+  .living th,
+  .living td {
+    font-size: 14px;
+  }
+}
+@media (max-width: 495px) {
+  .transport strong small {
+    display: none;
+  }
+  .transport button {
+    min-width: 32px;
+    padding: 5px;
+  }
+  .transport label {
+    font-size: 12px;
+  }
+  .transport input[type="checkbox"] {
+    margin-right: 4px;
+    width: 16px;
+  }
+  .viewbar {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    font-size: 14px;
+  }
+  .viewbar button {
+    padding: 5px 2px;
+    min-height: 40px;
+  }
+  .model {
+    min-width: 450px;
+  }
+  .doll {
+    overflow: auto;
+  }
+}
+@media (max-height: 550px) {
+  .timeline {
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .map,
+  .maplibregl-control-container,
+  .content form,
+  .content:has(.map) label {
+    display: none;
+  }
+  .task {
+    break-inside: avoid;
+  }
+  a {
+    overflow-wrap: anywhere;
+  }
+}
+.map button.pilot {
+  background: #ffbb56;
+  color: #081526;
+  font-weight: bold;
+  border: 2px solid #071322;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  padding: 0;
+}
+@media print {
+  .map,
+  .content:has(.map) .row {
+    display: none !important;
+  }
+}
+.moments {
+  max-width: 180px;
+}
+.moment {
+  width: 100%;
+  margin-bottom: 6px;
+  justify-content: start;
+  text-align: left;
+}
+@media (max-width: 850px) {
+  .transport .moments {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .content .experience .compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .compare .metrics {
+    grid-template-columns: 1fr;
+  }
+  .compare select {
+    max-width: 100%;
+    padding-inline: 6px;
+  }
+  .compare p {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 420px) {
+  .content .compare .metrics {
+    grid-template-columns: 1fr;
+  }
+  .content .transport {
+    gap: 1px;
+  }
+  .content .transport label {
+    margin-left: 3px;
+  }
+}
+@media (max-width: 365px) {
+  .transport strong {
+    font-size: 16px;
+  }
+  .transport button {
+    min-width: 28px;
+    padding: 3px;
+  }
+  .transport select {
+    padding-inline: 2px;
+  }
+}
+.currenttime {
+  margin-top: 12px;
+}
+@media (min-width: 761px) {
+  .street .skytime {
+    left: auto;
+    right: 146px;
+  }
+}
+@media (max-width: 365px) {
+  .transport button {
+    min-width: 31px;
+  }
+}
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    outline: 3px solid Highlight;
+  }
+  .graph line {
+    stroke: CanvasText;
+  }
+  .model button {
+    border: 2px solid ButtonText;
+  }
+}

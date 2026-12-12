@@ -26,6 +26,30 @@ const source = (
     )[path] ?? null,
 });
 export const sources = {
+  drink: {
+    ...source(
+      "Drinkwater",
+      "risicos/risicos-in-nederland/drinkwater",
+      "Nooddrinkwater voor drinken en bereiden van eten",
+    ),
+    published: "2024-10-09",
+  },
+  telecom: {
+    ...source(
+      "Uitval telecommunicatie",
+      "risicos/risicos-in-nederland/uitval-telecommunicatie",
+      "Bereikbaarheid en alternatieven",
+    ),
+    published: "2024-10-09",
+  },
+  payment: {
+    ...source(
+      "Elektronisch betalen",
+      "risicos/risicos-in-nederland/elektronisch-betalen",
+      "Alternatieve betaalmiddelen",
+    ),
+    published: "2023-05-12",
+  },
   rijk: source(
     "Wat zit er in een noodpakket?",
     "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/veiligheidsregios-en-crisisbeheersing/wat-zit-er-in-een-noodpakket",
@@ -82,7 +106,9 @@ export function Cite({ id }: { id: keyof typeof sources }) {
   const s = sources[id];
   return (
     <a href={s.url} target="_blank" rel="noreferrer">
-      {s.org} · {s.title} ↗
+      {id === "rijk"
+        ? "Bekijk het officiële noodpakket van de Rijksoverheid"
+        : s.org + " · " + s.title + " ↗"}
     </a>
   );
 }
@@ -103,8 +129,13 @@ export function Knowledge() {
         Dit is geen fysiologisch minimum. We gebruiken dit als rekenwaarde voor
         drinken en koken, plus je eigen schatting per dier. We verdelen het
         gebruik en drie porties per persoon gelijkmatig over de dag. Zeven dagen
-        is een extrapolatie. Spoelwater (vijf keer zes liter per persoon per
-        dag) staat apart. Aankopen, bijvullen en dierenvoer tellen niet mee.
+        is een extrapolatie. De standaardverdeling is twee liter voor drinken en
+        één voor koken. <Cite id="drink" />. Bij gebruik van de kraan blijft de
+        reserve intact tot de ingestelde onderbreking. Minder druk betekent nog
+        geen onderbreking. Spoelen (vijf keer zes liter), hygiëne (drie liter)
+        en overig (één liter) zijn aparte rekenvoorbeelden per persoon per dag.
+        Voor elk dier rekenen we twee porties per dag. Geen aankopen of
+        bijvullen.
       </p>
       <h3>Energie en verbinding</h3>
       <p>
@@ -117,15 +148,36 @@ export function Knowledge() {
       </p>
       <h3>Temperatuur</h3>
       <p>
-        Na t uur zonder voeding is de binnentemperatuur buiten + (20 − buiten) ×
-        exp(−t/τ). τ is 24, 48 of 96 uur bij matige, gemiddelde of goede
-        isolatie. Factor 1,3 voor appartementen en 0,75 voor vrijstaande huizen.
-        We variëren τ met 40% naar beide kanten om gevoeligheid te tonen. Dit is
-        geen statistisch interval. Alle verwarmingsopties vereisen in dit
-        voorbeeld stroom. Koelkast en vriezer starten op 4 en −18 °C met τ van
-        12 en 30 uur richting de berekende kamertemperatuur. Na herstel
-        bevriezen deze schattingen. Geen zoninstraling, deurgebruik of actieve
-        koeling in het model.
+        De dag is symmetrisch rond 12 uur. Buiten volgen we een cosinus rond het
+        ingestelde gemiddelde met het maximum om 15 uur. De zon volgt een halve
+        sinus tussen opkomst en ondergang. De zonnewinst telt bij helder weer
+        volledig mee, bij bewolking voor 45% en bij regen voor 20%. Dit zijn
+        voorbeelden zonder weergegevens.
+      </p>
+      <p>
+        Per tijdstap van maximaal een uur berekenen we doel + (begin − doel) ×
+        exp(−stap/τ). Het doel is buiten plus zonnewinst en 0,3 °C per bewoner
+        (maximaal 3). τ is 24, 48 of 96 uur bij matige, gemiddelde of goede
+        isolatie. Factor 1,3 voor een appartement, 1 voor een rijtjeshuis, 0,9
+        voor een twee-onder-een-kap en 0,75 voor vrijstaand. De band varieert τ
+        met 40% in beide richtingen. Dit is geen statistisch interval. Met
+        voeding warmt een koudere ruimte weer op naar de starttemperatuur met τ
+        van twee uur. Geen actieve woningkoeling.
+      </p>
+      <p>
+        De koelkast en vriezer volgen de gemiddelde kamertemperatuur van de stap
+        met τ van 12 en 30 uur gedeeld door (1 + dagelijkse openingen / 12).
+        Goede apparaatisolatie verlaagt het warmteverlies met 30%. Bij voeding
+        keren ze terug naar de startwaarde met τ van drie en zes uur. Gebruik
+        deze schattingen nooit om te beslissen wat je kunt eten.
+      </p>
+      <h3>Wat weten we wel en niet?</h3>
+      <p>
+        De wijk is fictief. Gebeurtenissen en verbindingen zijn voorbeelden van
+        invloed, zonder uitspraak over echte installaties. Aanbevelingen komen
+        uit de gelinkte bronnen. Een geschatte uitkomst volgt uit je invoer. Wat
+        buiten het model gebeurt blijft onbekend. De kaart en gebiedscijfers
+        beïnvloeden geen enkele uitvaltijd.
       </p>
       <p>
         Alle rekenwaarden zonder bron zijn educatieve aannames. Gebruik voor

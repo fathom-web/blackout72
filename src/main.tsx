@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   BookOpen,
   SquareActivity,
@@ -19,12 +19,16 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./styles.css";
+import "./living.css";
 import styles from "./styles.module.css";
 import { defaults, names, simulate, type Scenario } from "./engine";
 import { Setup } from "./Setup";
 import { Local } from "./Local";
-import Simulation, { Report } from "./Simulation";
-import { Knowledge } from "./sources";
+const Simulation = lazy(() => import("./Simulation"));
+const Report = lazy(() =>
+  import("./Simulation").then((m) => ({ default: m.Report })),
+);
+import { Knowledge, Cite } from "./sources";
 const routes = {
   home: "Home",
   simulatie: "Simulatie",
@@ -146,6 +150,9 @@ function Intro({ jump }: { jump: (n: number) => void }) {
           terugkomt, is onbekend.
         </p>
         <a href="#kennisbank">Bekijk de methode en bronnen →</a>
+        <p>
+          <Cite id="rijk" />
+        </p>
       </section>
     </>
   );
@@ -160,7 +167,10 @@ function initial<T>(key: string, fallback: T): T {
 function App() {
   const [page, show] = useState(route),
     [menu, toggle] = useState(false);
-  const [home, update] = useState(() => initial("home", defaults)),
+  const [home, update] = useState(() => ({
+      ...defaults,
+      ...initial("home", defaults),
+    })),
     [code, choose] = useState(() => initial("town", ""));
   const [scenario, change] = useState<Scenario>(() =>
       initial("scenario", names[0]),
@@ -259,7 +269,8 @@ function App() {
       </header>
       {!online && (
         <div role="status">
-          Offline · geen actuele informatie. Gebruik de gemeentelijst.
+          Offline · opgeslagen informatie kan verouderd zijn. Gebruik de
+          gemeentelijst.
         </div>
       )}
       {!saved && (
@@ -269,76 +280,82 @@ function App() {
         </div>
       )}
       <main id="inhoud" tabIndex={-1}>
-        {page === "home" ? (
-          <Intro jump={jump} />
-        ) : (
-          <div className="wrap content">
-            <div className="eyebrow">Blackout 72 · educatieve simulatie</div>
-            <h1>{routes[page]}</h1>
-            {(page === "instellen" || page === "voorbereiding") && (
-              <>
-                <Setup {...setup} />
-                {ready ? (
-                  <a
-                    className="primary"
-                    href={page === "instellen" ? "#simulatie" : "#rapport"}
-                    onClick={() => {
-                      jump(page === "instellen" ? 0 : 72);
-                      change(names[0]);
-                    }}
-                  >
-                    {page === "instellen"
-                      ? "Naar de tijdlijn"
-                      : "Bekijk mijn rapport"}
-                    <ArrowRight />
+        <Suspense fallback="Laden…">
+          {page === "home" ? (
+            <Intro jump={jump} />
+          ) : (
+            <div
+              className={
+                page === "simulatie" ? "wrap content living" : "wrap content"
+              }
+            >
+              <div className="eyebrow">Blackout 72 · educatieve simulatie</div>
+              <h1>{routes[page]}</h1>
+              {(page === "instellen" || page === "voorbereiding") && (
+                <>
+                  <Setup {...setup} />
+                  {ready ? (
+                    <a
+                      className="primary"
+                      href={page === "instellen" ? "#simulatie" : "#rapport"}
+                      onClick={() => {
+                        jump(page === "instellen" ? 0 : 72);
+                        change(names[0]);
+                      }}
+                    >
+                      {page === "instellen"
+                        ? "Naar de tijdlijn"
+                        : "Bekijk mijn rapport"}
+                      <ArrowRight />
+                    </a>
+                  ) : (
+                    <p>Voer minimaal één persoon in.</p>
+                  )}
+                </>
+              )}
+              {page === "omgeving" && (
+                <>
+                  <Local {...setup} />
+                  <a href="#instellen" className="primary">
+                    Mijn huishouden <ArrowRight />
                   </a>
-                ) : (
-                  <p>Voer minimaal één persoon in.</p>
-                )}
-              </>
-            )}
-            {page === "omgeving" && (
-              <>
-                <Local {...setup} />
-                <a href="#instellen" className="primary">
-                  Mijn huishouden <ArrowRight />
-                </a>
-              </>
-            )}
-            {!ready && ["simulatie", "rapport"].includes(page) && (
-              <a href="#instellen">Voeg eerst een persoon toe.</a>
-            )}
-            {ready && page === "simulatie" && (
-              <Simulation {...{ home, hour, jump, scenario, change }} />
-            )}
-            {ready && page === "rapport" && (
-              <Report
-                s={simulate(home, scenario, hour)}
-                code={code}
-                scenario={scenario}
-              />
-            )}
-            {page === "kennisbank" && <Knowledge />}
-            {page === "over" && (
-              <>
-                <p>
-                  BLACKOUT 72 is een onafhankelijk educatief project over
-                  langdurige stroomuitval in Nederland. Het toont mogelijke
-                  gevolgen en geen actuele storingen of officiële
-                  waarschuwingen. Bij acute nood bel je direct 112.
-                </p>
-                <p>
-                  De app bewaart je voorbeeldhuishouden, gemeente, scenario en
-                  tijdstip in deze browser. Wis de sitegegevens op een gedeeld
-                  apparaat. De postcode gaat alleen naar PDOK als je op Zoeken
-                  drukt. Na de eerste volledige download kun je de simulatie
-                  offline gebruiken. Externe bronnen vereisen internet.
-                </p>
-                <a href="#kennisbank">Methode en bronnen →</a>
-              </>
-            )}
-          </div>
-        )}
+                </>
+              )}
+              {!ready && ["simulatie", "rapport"].includes(page) && (
+                <a href="#instellen">Voeg eerst een persoon toe.</a>
+              )}
+              {ready && page === "simulatie" && (
+                <Simulation {...{ home, hour, jump, scenario, change }} />
+              )}
+              {ready && page === "rapport" && (
+                <Report
+                  s={simulate(home, scenario, hour)}
+                  code={code}
+                  scenario={scenario}
+                />
+              )}
+              {page === "kennisbank" && <Knowledge />}
+              {page === "over" && (
+                <>
+                  <p>
+                    BLACKOUT 72 is een onafhankelijk educatief project over
+                    langdurige stroomuitval in Nederland. Het toont mogelijke
+                    gevolgen en geen actuele storingen of officiële
+                    waarschuwingen. Bij acute nood bel je direct 112.
+                  </p>
+                  <p>
+                    De app bewaart je voorbeeldhuishouden, gemeente, scenario en
+                    tijdstip in deze browser. Wis de sitegegevens op een gedeeld
+                    apparaat. De postcode gaat alleen naar PDOK als je op Zoeken
+                    drukt. Na de eerste volledige download kun je de simulatie
+                    offline gebruiken. Externe bronnen vereisen internet.
+                  </p>
+                  <a href="#kennisbank">Methode en bronnen →</a>
+                </>
+              )}
+            </div>
+          )}
+        </Suspense>
       </main>
       <footer>
         <div className="wrap">

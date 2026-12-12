@@ -13,227 +13,395 @@ import {
   Toilet,
   Utensils,
   Zap,
+  ShowerHead,
+  Flame,
+  Tv,
+  CookingPot,
+  Droplets,
+  Pill,
+  Flashlight,
+  Battery,
+  PawPrint,
 } from "lucide-react";
 import { fmt, type State } from "./engine";
 import { services } from "./domains";
 import { Cite } from "./sources";
-const objects = [
-  ["Meterkast", 13, 76, 0, Zap],
-  ["Koelkast", 27, 66, 5, Refrigerator],
-  ["Vriezer", 27, 84, 5, Snowflake],
-  ["Kraan", 42, 68, 2, GlassWater],
-  ["Toilet", 23, 42, 3, Toilet],
-  ["Thermostaat", 43, 40, 9, Thermometer],
-  ["Telefoon", 60, 47, 11, Smartphone],
-  ["Router", 74, 36, 10, Router],
-  ["Voorraadkast", 56, 73, 5, Utensils],
-  ["Radio", 73, 69, 8, Radio],
-  ["Thuisaccu", 11, 46, 0, BatteryCharging],
-  ["Zonnepanelen", 60, 16, 0, SolarPanel],
-  ["Voertuig", 89, 83, 4, Car],
-] as const;
-export function House({ s }: { s: State }) {
-  const [id, pick] = useState(0);
-  const [title, , , index] = objects[id];
-  const [, condition, why] = services(s)[index];
-  const status = [
-    condition,
-    fmt(s.fridge) + " °C",
-    fmt(s.freezer) + " °C",
-    s.tap + " · " + fmt(s.water) + " l op voorraad",
-    condition,
-    condition,
-    condition,
-    condition,
-    condition,
-    condition,
-    fmt(s.battery) + " kWh over",
-    s.h.solar ? "Aanwezig · opbrengst niet aangenomen" : "Niet aanwezig",
-    condition,
-  ][id];
+export function Phone({ s }: { s: State }) {
+  const [mode, choose] = useState(0);
+  const notes = [
+    "Voor glasvezel en kabel hebben router en modem voeding nodig. Een werkend wifisignaal zegt niets over het netwerk daarachter.",
+    "Ook met een opgeladen toestel kunnen 4G en 5G traag of onbereikbaar zijn. Drukte en lokale noodvoeding verschillen.",
+    "Bellen en sms gebruiken het mobiele netwerk. Een verzonden bericht komt mogelijk later aan. Spreek vooraf een ontmoetingsplek af.",
+    "NL-Alert kan je missen als het toestel uitstaat of geen bereik heeft. Stem een batterijradio vooraf af op de regionale omroep.",
+  ];
   return (
-    <div className="split">
-      <div className="house">
-        <svg viewBox="0 0 600 400" aria-hidden="true">
-          <defs>
-            <pattern
-              id="brick"
-              width="24"
-              height="12"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M0 0H24M0 6H24M6 0V6M18 6V12"
-                stroke="#7996af"
-                opacity=".25"
-              />
-            </pattern>
-            <pattern
-              id="panel"
-              width="24"
-              height="14"
-              patternUnits="userSpaceOnUse"
-            >
-              <rect width="24" height="14" fill="#204372" stroke="#91b8d5" />
-            </pattern>
-            <linearGradient id="room" x2="0" y2="1">
-              <stop stopColor={s.power ? "#83633f" : "#152941"} />
-              <stop offset="1" stopColor={s.power ? "#423b36" : "#29445a"} />
-            </linearGradient>
-          </defs>
-          <path fill="#213751" d="M32 374V111L241 7l215 104v263Z" />
-          <path fill="url(#brick)" d="M32 374V111L241 7l215 104v263Z" />
-          <path
-            stroke="#819bb1"
-            strokeWidth="8"
-            fill="none"
-            d="M24 116 241 6l226 110M184 30V12h-24v34"
-          />
-          <path
-            fill="url(#panel)"
-            stroke="#82a7c7"
-            opacity={s.h.solar ? 1 : 0.4}
-            d="M253 23h21l149 74H306Z"
-          />
-          <g stroke="#86a4be" strokeWidth="4" fill="url(#room)">
-            <path d="M47 116H443V227H47Z M47 234H443V369H47Z" />
-            <path d="M201 116V228m184-112v112M113 234v135M286 234v135" />
-          </g>
-          <g fill="#102037" stroke="#7894ac" strokeWidth="3">
-            {[103, 252, 319].map((x) => (
-              <path key={x} d={`M${x} 131h43v63h-43z m21 0v63m-21-32h43`} />
-            ))}
-          </g>
-          <path
-            d="M226 235V258l-15 13h30l-15-13M341 117v15l-14 14h28l-14-14"
-            fill={s.power ? "#ffcd7b" : "#9daebe"}
-            stroke="#a4b7c8"
-          />
-          <g fill="#466682" stroke="#acc1ce" strokeWidth="2">
-            <rect x="131" y="249" width="60" height="115" rx="5" />
-            <path d="M131 310h60M144 276v21m0 22v18M198 307h82v57h-82zm41 0v57M300 250h66v114h-66zm0 38h66m-66 37h66M385 315h58v49h-58M58 156h38v65H58Z M61 268h37v91H61Z M268 215v-28h95v28Z" />
-            <path d="M462 359v-35l19-9 24-27h49l24 28 12 7v36Z" />
-            <path fill="#0b1c2d" d="M494 315l15-19h17v19zm39 0v-19h17l17 19Z" />
-            <circle cx="488" cy="359" r="13" />
-            <circle cx="565" cy="359" r="13" />
-          </g>
-          <path d="M5 375h590" stroke="#94aabb" strokeWidth="5" />
-        </svg>
-        {objects.map(([name, x, y, , Icon], i) => (
-          <button
-            key={name}
-            title={name}
-            aria-label={name}
-            aria-pressed={i === id}
-            style={{ left: x + "%", top: y + "%" }}
-            onClick={() => pick(i)}
-          >
-            <Icon size={18} />
+    <div className="phoneRow">
+      <div className="phone">
+        <b>
+          {String(s.clock).padStart(2, "0")}:00 · {fmt(s.phone)}%
+        </b>
+        <meter min={0} max={100} value={s.phone} aria-label="Telefoonaccu" />
+        <strong>{s.phone > 0 ? s.mobile : "Telefoon leeg"}</strong>
+        <small>
+          {s.power
+            ? "Laden mogelijk"
+            : s.bank > 0
+              ? fmt(s.bank) + " Wh reserve"
+              : "Geen laadbron"}
+        </small>
+        {[
+          "Wifi · " + (s.power ? "aan" : "uit"),
+          "4G / 5G",
+          "Bellen en sms",
+          "Informatie",
+        ].map((m, i) => (
+          <button key={i} aria-pressed={i === mode} onClick={() => choose(i)}>
+            {m}
           </button>
         ))}
       </div>
-      <article aria-live="polite">
-        <small>Woning · schatting</small>
-        <h3>{title}</h3>
-        <b>{status}</b>
-        <p>{why}</p>
-        {[1, 2].includes(id) ? (
-          <>
-            <p>
-              Geen meting. Bepaal voedselveiligheid nooit met dit model. Meet de
-              temperatuur en volg het productadvies.
-            </p>
-            <Cite id="food" />
-          </>
-        ) : (
-          <>
-            <p>
-              De werkelijke situatie hangt af van gebruik, apparatuur en lokale
-              voorzieningen.
-            </p>
-            <Cite
-              id={
-                index === 8
-                  ? "radio"
-                  : index === 5 || index === 11
-                    ? "kit"
-                    : "power"
-              }
-            />
-          </>
-        )}
-      </article>
+      <div>
+        <h3>
+          {
+            ["Vast internet", "Mobiele data", "Telefonie", "Alternatieven"][
+              mode
+            ]
+          }
+        </h3>
+        <b>
+          {
+            [
+              s.fixedOnline ? "Verbinding mogelijk" : "Geen vaste toegang",
+              s.phone ? s.mobile : "Toestel uit",
+              s.phone ? s.mobile : "Toestel uit",
+              s.h.radio ? "Radio aanwezig" : "Geen radio opgegeven",
+            ][mode]
+          }
+        </b>
+        <p>{notes[mode]}</p>
+        <Cite id={mode === 3 ? "radio" : "telecom"} />
+      </div>
     </div>
   );
 }
-const edges = [
-  [0, 1],
-  [0, 2],
-  [0, 4],
-  [0, 5],
-  [0, 6],
-  [0, 7],
-  [1, 8],
-  [1, 7],
-  [1, 6],
-  [2, 3],
-  [2, 6],
-  [4, 5],
-  [4, 6],
-];
-export function Network({ s }: { s: State }) {
+export function House({ s }: { s: State }) {
   const [id, pick] = useState(0);
-  const nodes = services(s).slice(0, 9);
-  const xy = (i: number) =>
-    i === 0
-      ? [50, 50]
-      : [
-          50 + 36 * Math.sin((i * Math.PI) / 4),
-          50 - 39 * Math.cos((i * Math.PI) / 4),
-        ];
+  const { h, power } = s;
+  const on = power ? "Gevoed" : "Zonder stroom";
+  const items = [
+    [
+      "Meterkast",
+      57,
+      71,
+      0,
+      Zap,
+      s.grid ? "Net hersteld" : power ? "Op accu" : "Geen netspanning",
+      power,
+    ],
+    [
+      "Koelkast",
+      23,
+      71,
+      5,
+      Refrigerator,
+      fmt(s.fridge) + " °C · gestart op " + h.cold + " °C",
+      power,
+    ],
+    [
+      "Vriezer",
+      23,
+      83,
+      5,
+      Snowflake,
+      fmt(s.freezer) + " °C · gestart op " + h.frozen + " °C",
+      power,
+    ],
+    ["Kraan", 32, 75, 2, GlassWater, s.tap, s.tap !== "Geen toevoer"],
+    [
+      "Toilet",
+      40,
+      56,
+      3,
+      Toilet,
+      fmt(s.flush) + " l spoelvraag · " + s.sanitation,
+      !h.buildingPump && s.tap !== "Geen toevoer",
+    ],
+    [
+      "Thermostaat",
+      59,
+      52,
+      9,
+      Thermometer,
+      fmt(s.room) + " °C · gestart op " + h.inside + " °C",
+      power,
+    ],
+    [
+      "Telefoon",
+      81,
+      53,
+      11,
+      Smartphone,
+      fmt(s.phone) + "% van aanvankelijk " + h.phone + "%",
+      s.phone > 0,
+    ],
+    [
+      "Router",
+      61,
+      30,
+      10,
+      Router,
+      s.fixedOnline
+        ? "Internet mogelijk"
+        : power
+          ? "Alleen lokaal wifi"
+          : "Wifi uit",
+      power,
+    ],
+    [
+      "Voorraadkast",
+      32,
+      84,
+      5,
+      Utensils,
+      fmt(s.food) + " van " + h.food + " porties",
+      s.food > 0,
+    ],
+    [
+      "Radio",
+      87,
+      81,
+      8,
+      Radio,
+      h.radio ? "Batterijradio aanwezig" : "Geen batterijradio",
+      h.radio,
+    ],
+    [
+      "Thuisaccu",
+      57,
+      84,
+      0,
+      BatteryCharging,
+      fmt(s.battery) + " van " + h.backup + " kWh",
+      s.battery > 0,
+    ],
+    [
+      "Zonnepanelen",
+      32,
+      14,
+      0,
+      SolarPanel,
+      h.solar ? "Geen eilandbedrijf aangenomen" : "Geen panelen opgegeven",
+      h.solar && s.grid,
+    ],
+    [
+      "Voertuig",
+      7,
+      79,
+      4,
+      Car,
+      h.vehicle + "% · geen ritten berekend",
+      h.vehicle > 0,
+    ],
+    [
+      "Douche",
+      24,
+      48,
+      3,
+      ShowerHead,
+      s.tap + " · warm water " + (power ? "onzeker" : "niet aangenomen"),
+      power && s.tap !== "Geen toevoer",
+    ],
+    ["Verwarming", 54, 22, 9, Flame, h.heat + " · " + on, power],
+    ["Televisie", 87, 72, 8, Tv, on, power],
+    [
+      "Kookplaat",
+      40,
+      76,
+      5,
+      CookingPot,
+      h.cook +
+        " · " +
+        (h.cook === "Elektrisch"
+          ? on
+          : h.cook === "Gas"
+            ? "ontsteking onzeker"
+            : "niet beschikbaar"),
+      h.cook === "Elektrisch" && power,
+    ],
+    [
+      "Drinkwater",
+      35,
+      31,
+      2,
+      Droplets,
+      fmt(s.water) + " van " + fmt(h.water) + " l",
+      s.water > 0,
+    ],
+    [
+      "Medicijnkast",
+      33,
+      44,
+      6,
+      Pill,
+      h.medicine + " dagen opgegeven · controleer bewaaradvies",
+      h.medicine > 0,
+    ],
+    [
+      "Zaklamp",
+      73,
+      31,
+      8,
+      Flashlight,
+      h.torch
+        ? "Aanwezig · " + (h.cells ? "extra batterijen" : "geen reserve")
+        : "Niet opgegeven",
+      h.torch,
+    ],
+    [
+      "Powerbanks",
+      74,
+      83,
+      11,
+      Battery,
+      fmt(s.bank) + " van " + h.bank + " Wh",
+      s.bank > 0,
+    ],
+    [
+      "Dierenvoorraad",
+      65,
+      88,
+      5,
+      PawPrint,
+      h.pets
+        ? fmt(s.petRemaining) +
+          " van " +
+          h.petFood +
+          " porties · " +
+          fmt(s.demands.pet) +
+          " l per dag"
+        : "Geen dieren",
+      s.petRemaining > 0 && !!h.pets,
+    ],
+  ] as const;
+  const [title, , , index, , status, active] = items[id];
+  const note: Record<number, string> = {
+    1: "Isolatie en deurgebruik bepalen mede hoe snel de koeling verandert.",
+    2: "De inhoud en het openen van de deur beïnvloeden de opwarming.",
+    3: "De leiding kan ook bij stroomuitval onder druk blijven.",
+    4: "Spoelen vraagt apart water. Een gebouwpomp kan uitvallen.",
+    6: "Zonder laadbron wordt de resterende lading bepalend.",
+    7: "Een modem op noodstroom helpt alleen bij een werkende vaste verbinding.",
+    8: "Houdbare porties kunnen bruikbaar blijven zonder koeling.",
+    9: "De werkelijke luistertijd hangt af van batterijen en gebruik.",
+    10: "Alleen bruikbare noodcapaciteit telt. De belasting bepaalt de looptijd.",
+    11: "Sommige installaties leveren apart noodvermogen. Laat de mogelijkheden vooraf controleren.",
+    13: "Voor een warme douche zijn zowel druk als warmte nodig.",
+    15: "Ook met stroom kan het signaal ontbreken.",
+    16: "Kies ook eten dat zonder koken te gebruiken is.",
+    17: "Water in flessen is onafhankelijk van de leidingdruk.",
+    18: "Sommige middelen vragen koeling. Overleg vooraf met je apotheek.",
+    19: "De zaklamp werkt onafhankelijk van het net als de batterijen vol zijn.",
+    20: "Een grotere bruikbare capaciteit in Wh geeft meer laadreserve.",
+    21: "Dieren kunnen andere hoeveelheden nodig hebben. Controleer je eigen voorraad.",
+  };
   return (
-    <div className="split">
-      <div className="graph">
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+    <section>
+      <div className="cut">
+        <div
+          className="doll"
+          role="group"
+          aria-label="Schuif voor alle kamers"
+          tabIndex={0}
         >
-          {edges.map(([a, b]) => (
-            <line
-              key={a + "-" + b}
-              x1={xy(a)[0]}
-              y1={xy(a)[1]}
-              x2={xy(b)[0]}
-              y2={xy(b)[1]}
-              className={!s.grid && (id === a || id === b) ? "active" : ""}
+          <div className={"model " + (power ? "" : "unlit")}>
+            <img
+              src="./woning.webp"
+              alt="Doorsnede met zolder, badkamer, slaapkamer, keuken en woonkamer"
             />
-          ))}
-        </svg>
-        {nodes.map(([title], i) => (
-          <button
-            key={title}
-            aria-pressed={i === id}
-            style={{ left: xy(i)[0] + "%", top: xy(i)[1] + "%" }}
-            onClick={() => pick(i)}
-          >
-            {title}
-          </button>
-        ))}
+            {items.map(([name, x, y, , Icon, , ok], i) => (
+              <button
+                key={name}
+                id={"object-" + i}
+                className={ok ? "available" : "inactive"}
+                title={name}
+                aria-label={name === "Telefoon" ? "Telefoon bekijken" : name}
+                aria-pressed={i === id}
+                style={{ left: x + "%", top: y + "%" }}
+                onClick={() => pick(i)}
+              >
+                <Icon size={17} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="inspector">
+          <label>
+            Bekijk een voorwerp
+            <select
+              value={id}
+              onChange={(e) => {
+                pick(+e.target.value);
+                document
+                  .getElementById("object-" + e.target.value)
+                  ?.scrollIntoView({ block: "nearest", inline: "center" });
+              }}
+            >
+              {items.map(([n], i) => (
+                <option value={i} key={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <h3>{title}</h3>
+          <b>{status}</b>
+          <p>
+            {[0, 1, 2, 5, 7, 14, 15, 16].includes(id)
+              ? power
+                ? "Voeding beschikbaar in dit scenario."
+                : "Sinds de uitval geen voeding meer uit het net."
+              : active
+                ? "Beschikbaar volgens invoer of model."
+                : "Beschikbaarheid beperkt of onbekend."}{" "}
+            {note[id]}
+          </p>
+          {id === 1 || id === 2 ? (
+            <>
+              <meter
+                aria-label="Geschatte temperatuur"
+                min={-40}
+                max={50}
+                value={id === 1 ? s.fridge : s.freezer}
+              />
+              <p>
+                Geen meting. Bepaal voedselveiligheid nooit met dit model. Meet
+                de temperatuur en volg het productadvies.
+              </p>
+              <Cite id="food" />
+            </>
+          ) : (
+            <>
+              <p>{services(s)[index][2]}</p>
+              <Cite
+                id={
+                  index === 8
+                    ? "radio"
+                    : index === 2 || index === 3
+                      ? "drink"
+                      : index === 5 || index === 11
+                        ? "kit"
+                        : "power"
+                }
+              />
+            </>
+          )}
+          <small>
+            Modeluitkomst · de echte toestand hangt af van apparatuur en
+            gebruik. De getekende woning is een voorbeeld.
+          </small>
+        </div>
       </div>
-      <article>
-        <h3>{nodes[id][0]}</h3>
-        <b>{nodes[id][1]}</b>
-        <p>{nodes[id][2]}</p>
-        <small>
-          Raakvlakken ·{" "}
-          {edges
-            .filter((e) => e.includes(id))
-            .map(([a, b]) => nodes[id === a ? b : a][0])
-            .join(", ")}
-        </small>
-        <p>Een verbinding betekent mogelijke invloed. Uitval is niet zeker.</p>
-      </article>
-    </div>
+      {id === 6 && <Phone s={s} />}
+    </section>
   );
 }

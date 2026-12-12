@@ -1,14 +1,20 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
-import { Pause, Play, RotateCcw, Printer } from "lucide-react";
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  Printer,
+  RotateCcw,
+} from "lucide-react";
+import { Street } from "./Street";
+import { Water, Food } from "./Resources";
+import { Events } from "./Events";
+import { Network } from "./Network";
+import { House, Phone } from "./House";
+const Trends = lazy(() => import("./Trends"));
 import {
   fmt,
   names,
@@ -18,7 +24,7 @@ import {
   type Scenario,
 } from "./engine";
 import { services } from "./domains";
-import { House, Network } from "./House";
+
 import { LocalInfo } from "./Local";
 import { Cite } from "./sources";
 function Metrics({ s }: { s: State }) {
@@ -65,7 +71,7 @@ function Assumptions({ s }: { s: State }) {
   const { h } = s;
   return (
     <p>
-      {h.house} · {h.outdoor} °C buiten ·{" "}
+      {h.house} · {h.outdoor} °C gemiddeld buiten ·{" "}
       {h.congestion
         ? "netwerkdruk vanaf uur " + h.congestion
         : "geen extra netwerkdruk"}{" "}
@@ -74,7 +80,10 @@ function Assumptions({ s }: { s: State }) {
         ? "lagere waterdruk vanaf uur " + h.pressure
         : "geen drukverlies"}{" "}
       · {h.restore ? "netherstel na " + h.restore + " uur" : "geen netherstel"}{" "}
-      · {fmt(h.water)} l en {h.food} porties bij aanvang.
+      · {fmt(h.water)} l en {h.food} porties bij aanvang.{" "}
+      {h.tapStop > 0 &&
+        "Kraan stopt in dit voorbeeld na " + h.tapStop + " uur. "}{" "}
+      {h.tower > 0 && "Mobiel valt mogelijk weg na " + h.tower + " uur. "}
     </p>
   );
 }
@@ -85,6 +94,15 @@ type Props = {
   change: (name: Scenario) => void;
   jump: (hour: number) => void;
 };
+const sections = [
+  "Wijk",
+  "Woning",
+  "Water",
+  "Voeding",
+  "Telefoon",
+  "Verbanden",
+  "Vergelijken",
+];
 export default function Simulation({
   home,
   scenario,
@@ -92,232 +110,336 @@ export default function Simulation({
   change,
   jump,
 }: Props) {
+  const [replay, restart] = useState(0);
   const [second, compare] = useState<Scenario>("Voorbereid huishouden");
+  const [editing, edit] = useState(false),
+    [otherHome, adjust] = useState(home);
   const [playing, play] = useState(false),
     [speed, rate] = useState(1),
-    [extended, extend] = useState(hour > 72);
+    [extended, extend] = useState(hour > 72),
+    [view, show] = useState(0),
+    [wide, expand] = useState(false);
   const max = extended || scenario === "Langdurige uitval" ? 168 : 72;
+  const seek = (v: number) => {
+    play(false);
+    jump(v);
+  };
   useEffect(() => {
     if (!playing) return;
     if (hour >= max) {
       play(false);
       return;
     }
-    const timer = setTimeout(() => jump(hour + 1), 1000 / speed);
-    return () => clearTimeout(timer);
-  }, [hour, playing, speed, max, jump]);
-  const s = simulate(home, scenario, hour),
-    other = simulate(home, second, hour);
-  const data = Array.from({ length: max / 6 + 1 }, (_, i) => {
-    const a = simulate(home, scenario, i * 6);
-    return {
-      uur: a.hour,
-      Water: +a.water.toFixed(1),
-      Porties: +a.food.toFixed(1),
+    const pauseOnHide = () => {
+      if (document.hidden) play(false);
     };
-  });
+    document.addEventListener("visibilitychange", pauseOnHide);
+    const timer = setTimeout(() => jump(hour + 1), 1000 / speed);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pauseOnHide);
+    };
+  }, [hour, playing, speed, max, jump]);
+  useEffect(() => {
+    const siblings = document.querySelectorAll<HTMLElement>(
+      "header,footer,.skip",
+    );
+    siblings.forEach((el) => (el.inert = wide));
+    return () => siblings.forEach((el) => (el.inert = false));
+  }, [wide]);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") expand(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, []);
+  const s = simulate(home, scenario, hour);
+  const schedule = useMemo(
+    () => simulate(home, scenario, max).events,
+    [home, scenario, max],
+  );
+  const points = Array.from(
+    new Set([0, ...schedule.map((e) => Math.ceil(e.at)), max]),
+  );
+  const other = simulate(otherHome, second, hour);
+  function setScenario(v: Scenario) {
+    play(false);
+    change(v);
+    if (hour > 72) extend(true);
+  }
+  const move = (i: number) => {
+    show(i);
+    if (i !== 0) play(false);
+  };
   return (
-    <>
-      <div className="row">
+    <div className={"experience " + (wide ? "wide" : "")}>
+      <div className="simtop">
+        <strong>Simulatie</strong>
         <ScenarioSelect
-          value={scenario}
-          change={(v) => {
-            change(v);
-            if (hour > 72) extend(true);
-          }}
           label="Scenario"
+          value={scenario}
+          change={setScenario}
         />
-        <label>
-          <input
-            type="checkbox"
-            checked={max === 168}
-            disabled={scenario === "Langdurige uitval"}
-            onChange={(e) => {
-              extend(e.target.checked);
-              if (hour > 72) jump(72);
-            }}
-          />
-          Tot 168 uur
-        </label>
-        <a href="#instellen">Huishouden aanpassen</a>
+        <button
+          aria-label={wide ? "Verkleinen" : "Volledig scherm"}
+          onClick={() => expand(!wide)}
+        >
+          {wide ? <Minimize2 /> : <Maximize2 />}
+        </button>
       </div>
-      <Assumptions s={s} />
-      <div className="console">
-        <section className="control">
-          <div className="row">
-            <h2>
-              Uur {hour} <small>/ {max}</small>
-            </h2>
-            <button
-              className="primary"
-              onClick={() => {
-                if (hour >= max) jump(0);
-                play(!playing);
+      <div className="viewbar">
+        {sections.map((name, i) => (
+          <button key={i} aria-pressed={i === view} onClick={() => move(i)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="timeline">
+        <div className="transport">
+          <strong>
+            Uur {hour} <small>/ {max}</small>
+          </strong>
+          <button
+            aria-label="Opnieuw"
+            onClick={() => {
+              seek(0);
+              show(0);
+              restart((v) => v + 1);
+            }}
+          >
+            <RotateCcw />
+          </button>
+          <button
+            aria-label="Vorige gebeurtenis"
+            disabled={!hour}
+            onClick={() => seek(points.filter((t) => t < hour).at(-1) ?? 0)}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            className="go"
+            aria-label={playing ? "Pauze" : "Afspelen"}
+            onClick={() => {
+              if (hour >= max) jump(0);
+              play(!playing);
+            }}
+          >
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <button
+            aria-label="Volgende gebeurtenis"
+            disabled={hour === max}
+            onClick={() => seek(points.find((t) => t > hour) ?? max)}
+          >
+            <ChevronRight />
+          </button>
+          <select
+            aria-label="Afspeelsnelheid"
+            value={speed}
+            onChange={(e) => rate(+e.target.value)}
+          >
+            {[0.5, 1, 2, 4, 8].map((n) => (
+              <option key={n} value={n}>
+                {fmt(n)}×
+              </option>
+            ))}
+          </select>
+          <select
+            className="moments"
+            value=""
+            aria-label="Ga naar gebeurtenis"
+            onChange={(e) => seek(+e.target.value)}
+          >
+            <option disabled value="">
+              Gebeurtenissen
+            </option>
+            {schedule.map((e) => (
+              <option key={e.key} value={Math.ceil(e.at)}>
+                Uur {fmt(e.at)} · {e.text}
+              </option>
+            ))}
+          </select>
+          <label>
+            <input
+              type="checkbox"
+              checked={max === 168}
+              disabled={scenario === "Langdurige uitval"}
+              onChange={(e) => {
+                extend(e.target.checked);
+                if (hour > 72) seek(72);
               }}
-            >
-              {playing ? <Pause /> : <Play />}
-              {playing ? "Pauze" : "Afspelen"}
-            </button>
-            <button
-              aria-label="Opnieuw"
-              onClick={() => {
-                jump(0);
-                play(false);
-              }}
-            >
-              <RotateCcw />
-            </button>
-            <select
-              aria-label="Afspeelsnelheid"
-              value={speed}
-              onChange={(e) => rate(+e.target.value)}
-            >
-              {[1, 2, 4, 8].map((n) => (
-                <option key={n} value={n}>
-                  {n} uur/s
-                </option>
-              ))}
-            </select>
-          </div>
+            />
+            7 dagen
+          </label>
+        </div>
+        <div className="track">
+          {points.map((t) => (
+            <i style={{ left: (t / max) * 100 + "%" }} key={t} />
+          ))}
           <input
-            aria-label="Uren zonder netstroom in het scenario"
             type="range"
             min="0"
             max={max}
             value={hour}
-            onChange={(e) => {
-              play(false);
-              jump(+e.target.value);
-            }}
+            aria-label="Uren sinds begin"
+            onChange={(e) => seek(+e.target.value)}
           />
-          <Metrics s={s} />
-        </section>
-        <section className="visual">
-          <h2>In huis</h2>
-          <House s={s} />
-        </section>
-        <section className="brief">
-          <h2>Situatie op uur {hour} · simulatie</h2>
-          <article>
-            <ol>
-              {s.events.map((e) => (
-                <li key={e.key}>
-                  <b>Uur {fmt(e.at)}</b> — {e.text}
-                </li>
-              ))}
-            </ol>
-            <p>
-              {s.power
-                ? "Aangesloten apparaten krijgen stroom."
-                : "De router is uit."}{" "}
-              {s.h.radio
-                ? "Een radio op batterijen biedt een alternatief."
-                : "Spreek vooraf af hoe je informatie krijgt zonder internet."}{" "}
-              Telefoon over — {fmt(s.phone)}%. {s.mobile}. {s.tap}.
-            </p>
-            <Cite id="power" /> · <Cite id="kit" />
-          </article>
-        </section>
+        </div>
       </div>
-      <h2>Voorraad per zes uur</h2>
-      <p>
-        <b className="blue">Water (liter)</b> en <b>maaltijdporties</b> bij
-        gelijkmatig gebruik. {fmt(s.daily)} liter per dag inclusief dieren.{" "}
-        {s.depletion === Infinity
-          ? "Geen afname van de watervoorraad."
-          : "Voorraad op na circa " + fmt(s.depletion) + " uur."}
-      </p>
-      <ResponsiveContainer width="100%" height={240}>
-        <LineChart data={data}>
-          <CartesianGrid stroke="#25394e" />
-          <XAxis dataKey="uur" stroke="#b3c3d4" unit="u" />
-          <YAxis width={48} stroke="#b3c3d4" />
-          <Tooltip contentStyle={{ background: "#101e30" }} />
-          <Line
-            dataKey="Water"
-            stroke="#75c5ff"
-            strokeWidth={3}
-            dot={false}
-            isAnimationActive={false}
-          />
-          <Line
-            dataKey="Porties"
-            stroke="#ffb940"
-            strokeDasharray="6 4"
-            strokeWidth={3}
-            dot={false}
-            isAnimationActive={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-      <details>
-        <summary>Gegevenstabel</summary>
-        <table>
-          <thead>
-            <tr>
-              <th>Uur</th>
-              <th>Water (l)</th>
-              <th>Porties</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((r) => (
-              <tr key={r.uur}>
-                <td>{r.uur}</td>
-                <td>{fmt(r.Water)}</td>
-                <td>{fmt(r.Porties)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-      <p>
-        Geschatte binnentemperatuur bij andere warmteverliezen —{" "}
-        {fmt(s.range[0])} tot {fmt(s.range[1])} °C. Noodstroom voor circa{" "}
-        {fmt(s.runtime)} uur. <a href="#kennisbank">Bekijk de rekenregels</a>
-      </p>
-      <h2>Wat hangt met elkaar samen?</h2>
-      <Network s={s} />
-      <details>
-        <summary>Alle voorzieningen</summary>
-        {services(s).map(([name, value, note]) => (
-          <p key={name}>
-            <b>
-              {name} · {value}
-            </b>
-            <br />
-            {note}
-          </p>
-        ))}
-      </details>
-      <h2>Vergelijk op uur {hour}</h2>
-      <div className="compare">
-        <article>
-          <ScenarioSelect
-            label="Huidig scenario"
-            value={scenario}
-            change={(v) => {
-              change(v);
-              if (hour > 72) extend(true);
+      {hour >= 72 && (
+        <p role="status">
+          <b>72 uur is een voorbereidingsperiode.</b> De storing kan langer
+          duren.{" "}
+          {max === 72 && (
+            <button onClick={() => extend(true)}>Verken zeven dagen</button>
+          )}
+        </p>
+      )}
+      {view !== 0 && (
+        <div className="currenttime">
+          <small>
+            Simulatie · {String(s.clock).padStart(2, "0")}:00 · {fmt(s.outside)}{" "}
+            °C buiten ·{" "}
+            {s.grid ? "Net aan" : s.power ? "Thuisaccu" : "Geen stroom in huis"}
+          </small>
+        </div>
+      )}
+      {view === 0 && <Street key={scenario + replay} s={s} />}
+      {view === 1 && <House s={s} />}
+      {view === 2 && <Water s={s} />}
+      {view === 3 && <Food s={s} />}
+      {view === 4 && <Phone s={s} />}
+      {view === 5 && <Network s={s} />}
+      {view === 6 ? (
+        <>
+          <div className="compare">
+            <section>
+              <ScenarioSelect
+                label="A · huidig"
+                value={scenario}
+                change={setScenario}
+              />
+              <Metrics s={s} />
+              <Assumptions s={s} />
+            </section>
+            <section>
+              <ScenarioSelect
+                label="B · vergelijking"
+                value={second}
+                change={(v) => {
+                  edit(false);
+                  adjust(home);
+                  compare(v);
+                }}
+              />
+              <Metrics s={other} />
+              <Assumptions s={other} />
+            </section>
+          </div>
+          <button
+            onClick={() => {
+              adjust(other.h);
+              compare(names[0]);
+              edit(true);
             }}
-          />
-          <Metrics s={s} />
-          <Assumptions s={s} />
-        </article>
-        <article>
-          <ScenarioSelect
-            label="Vergelijk met"
-            value={second}
-            change={compare}
-          />
-          <Metrics s={other} />
-          <Assumptions s={other} />
-        </article>
+          >
+            Pas voorraad B aan
+          </button>
+          {editing && (
+            <div className="fields">
+              {(["water", "bank", "backup"] as const).map((k, i) => (
+                <label key={k}>
+                  {["Water B (l)", "Powerbank B (Wh)", "Thuisaccu B (kWh)"][i]}
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={otherHome[k]}
+                    onChange={(e) =>
+                      adjust({
+                        ...otherHome,
+                        [k]: Math.max(0, +e.target.value),
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+          <p>
+            Dezelfde tijdlijn stuurt beide huishoudens. Kies 7 dagen om voorbij
+            de eerste 72 uur te kijken.
+          </p>
+          <Suspense fallback="Grafiek laden…">
+            <Trends
+              {...{ home, scenario, second, other: otherHome, hour, max }}
+            />
+          </Suspense>
+        </>
+      ) : (
+        <Metrics s={s} />
+      )}
+      <div className="explain">
+        <div>
+          <h3>
+            Uur {hour} · {String(s.clock).padStart(2, "0")}:00
+          </h3>
+          <p>
+            {s.grid
+              ? "Netstroom hersteld."
+              : s.power
+                ? "De accu levert stroom."
+                : "De woning heeft geen stroom."}{" "}
+            {s.tap}. {s.phone ? s.mobile : "Telefoon leeg"}.{" "}
+            {s.h.radio
+              ? "Een radio op batterijen is aanwezig."
+              : "Spreek af hoe je zonder internet contact houdt."}
+          </p>
+          <details>
+            <summary>Weer en aannames</summary>
+            <Assumptions s={s} />
+            <p>
+              Van {fmt(s.rise)} tot {fmt(24 - s.rise)} uur daglicht. Buiten nu{" "}
+              {fmt(s.outside)} °C. Gevoeligheidsbereik binnen {fmt(s.range[0])}{" "}
+              tot {fmt(s.range[1])} °C. De buitenlucht en zon beïnvloeden de
+              woning sterker bij matige isolatie. Verken de temperatuurcurve
+              onder Vergelijken.
+            </p>
+            <a href="#kennisbank">Berekeningen en beperkingen</a>
+          </details>
+          <details>
+            <summary>Momenten op de tijdlijn</summary>
+            {schedule.map((e) => (
+              <button
+                className="moment"
+                key={e.key}
+                onClick={() => seek(Math.ceil(e.at))}
+              >
+                Uur {fmt(e.at)} · {e.text}
+              </button>
+            ))}
+          </details>
+          <details>
+            <summary>Alle voorzieningen</summary>
+            {services(s).map(([name, value, note]) => (
+              <p key={name}>
+                <b>
+                  {name} · {value}
+                </b>
+                <br />
+                {note}
+              </p>
+            ))}
+          </details>
+          <a href="#instellen">Huishouden en begintijd aanpassen</a>
+        </div>
+        <Events s={s} jump={seek} />
       </div>
       <a className="primary" href="#rapport">
         Mijn voorbereidingsrapport
       </a>
-    </>
+    </div>
   );
 }
 export function Report({
@@ -365,6 +487,16 @@ export function Report({
         {h.pets} huisdieren. <a href="#instellen">Gegevens wijzigen</a>
       </p>
       <Assumptions s={s} />
+      <h3>Mijn uitgangspunten</h3>
+      <p>
+        {h.insulation} geïsoleerd · {h.heat} · koken op {h.cook.toLowerCase()} ·{" "}
+        {h.solar
+          ? "zonnepanelen zonder aangenomen noodfunctie"
+          : "geen zonnepanelen"}{" "}
+        · {h.backup} kWh noodstroom bij {h.load} W. Start om {h.start}.00 uur
+        met {h.inside} °C binnen en {h.sunHours} uur daglicht. Weer ·{" "}
+        {h.weather}.
+      </p>
       <h2>Na {s.hour} uur</h2>
       <Metrics s={s} />
       <h2>Wat heb je bij de start nodig?</h2>
@@ -405,6 +537,25 @@ export function Report({
         warme of koele verblijfplaats. Bruikbare thuisaccu voor {fmt(s.runtime)}{" "}
         uur. Contant beschikbaar — € {fmt(h.cash)}.
       </p>
+      <h3>Bereikbaar blijven</h3>
+      <p>
+        Telefoon bij aanvang {h.phone}%, powerbank {h.bank} Wh waarvan{" "}
+        {fmt(s.bank)} Wh over. {s.mobile}.{" "}
+        {h.radio ? "Stel de radio af." : "Regel een radio op batterijen."}{" "}
+        Bespreek waar je elkaar ontmoet zonder bereik.
+      </p>
+      <p>
+        Temperatuurraming · {fmt(s.range[0])} tot {fmt(s.range[1])} °C binnen.{" "}
+        {s.tap}. Spoelvraag apart · {fmt(s.flush)} liter. Deze uitkomsten zijn
+        gevoelig voor verbruik en weersomstandigheden.
+      </p>
+      {h.pets > 0 && (
+        <p>
+          {h.animal} · {h.pets} dier(en) · {fmt(s.demands.pet)} liter per dag en{" "}
+          {h.petFood} porties op voorraad. Aanvullen voor drie dagen ·{" "}
+          {Math.max(0, 6 * h.pets - h.petFood)} porties in dit voorbeeld.
+        </p>
+      )}
       <h2>Persoonlijke controlelijst</h2>
       <p>
         De Rijksoverheid adviseert voor 72 uur € 70 per volwassene en € 30 per
@@ -415,12 +566,27 @@ export function Report({
       <p>
         <Cite id="rijk" />
       </p>
-      {checklist.map((t) => (
-        <label className="task" key={t}>
-          <input type="checkbox" />
-          {t}
-        </label>
-      ))}
+      <h3>Eerst regelen</h3>
+      {checklist
+        .sort(
+          (a, b) =>
+            Number(b.includes("zorgverlener")) -
+            Number(a.includes("zorgverlener")),
+        )
+        .map((t, i) => (
+          <div key={t}>
+            {i === 3 && <h3>Daarna controleren</h3>}
+            <label className="task" key={t}>
+              <input type="checkbox" />
+              {t}
+            </label>
+          </div>
+        ))}
+      <p>
+        De berekening is een oefening. Werkelijke behoefte en herstel zijn
+        onbekend. Zeven dagen is een verkenning. Volg bij een echte storing de
+        autoriteiten.
+      </p>
       <h2>Informatie in de buurt</h2>
       <LocalInfo code={code} />
       <p>
