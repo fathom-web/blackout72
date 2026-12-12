@@ -57,7 +57,7 @@ export function simulate(base:Home,scenario:Scenario,hour:number){
  const inside=(factor:number)=>temp(20,h.outdoor,tau*factor)
  const room=inside(1), range=[inside(.6),inside(1.4)].sort((a,b)=>a-b)
  const water=left(h.water-(h.draw?daily*hour/24:0)),food=left(h.food-people*hour/8)
- const need=(days:number)=>left(daily*days-h.water)
+ const need:Record<number,number>={3:left(daily*3-h.water),7:left(daily*7-h.water)}
  return {h,hour,people,events,grid,power,runtime,daily,depletion,need,water,food,bank,phone,room,range,
  battery:left(h.backup-Math.min(hour,h.restore||Infinity)*h.load/1000),
  fridge:temp(4,room,12),freezer:temp(-18,room,30),flush:people*5*6*hour/24,
