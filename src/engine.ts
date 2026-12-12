@@ -1,3 +1,4 @@
+import {daylight,thermal} from "./environment"
 export const defaults = {
   adults: 2,
   kids: 0,
@@ -27,13 +28,18 @@ export const defaults = {
   congestion: 6,
   pressure: 0,
   draw: true,
+  start:20, sunHours:12, swing:4, weather:"Helder", inside:20, solarGain:4,
+  doors:3,appliance:"Standaard",cold:4,frozen:-18,
+  petFood:6, hygiene:3, otherWater:1, cookWater:1, flushLitres:6,
+  tapStop:0, tower:0, fixed:true, clinic:12, phoneWatts:.5,
+  buildingPump:false,
 };
 export type Home = typeof defaults;
 export const scenarios = {
   "Regionale uitval": {},
-  "Landelijke uitval": { congestion: 1, pressure: 24 },
-  Winterkou: { outdoor: -3 },
-  Zomerhitte: { outdoor: 34 },
+  "Landelijke uitval": { congestion: 1, pressure: 24, tower:18, fixed:false },
+  Winterkou: { outdoor: -3, sunHours:8, weather:"Bewolkt" },
+  Zomerhitte: { outdoor: 30, sunHours:16 },
   "Stedelijke omgeving": { congestion: 2 },
   "Landelijk gebied": { congestion: 12 },
   Appartement: { house: "Appartement", pressure: 1 },
@@ -51,11 +57,16 @@ export const scenarios = {
   },
   "Gedeeltelijk herstel": { restore: 36, congestion: 0 },
   "Langdurige uitval": { restore: 0, pressure: 72 },
+ "Kraan blijft werken":{draw:false,tapStop:0,pressure:0},
+ "Geen kraanwater":{draw:false,tapStop:12},
+ "Mobiel blijft werken":{tower:0,congestion:0},
+ "Oudere woning":{insulation:"Matig"},
+ "Moderne woning":{insulation:"Goed"},
 };
 export type Scenario = keyof typeof scenarios;
 export const names = Object.keys(scenarios) as Scenario[];
 export function configure(base: Home, scenario: Scenario) {
-  const h = { ...base, ...scenarios[scenario] };
+  const h = { ...defaults,...base, ...scenarios[scenario] };
   if (scenario === "Voorbereid huishouden") {
     h.water = (3 * (h.adults + h.kids) + h.pets * h.petWater) * 3;
     h.food = (h.adults + h.kids) * 9;
@@ -70,8 +81,20 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
   const people = h.adults + h.kids,
     daily = 3 * people + h.petWater * h.pets;
   const runtime = (h.backup * 1000) / h.load;
-  const depletion = h.draw && daily ? (h.water * 24) / daily : Infinity;
+  const drawStart=h.draw?0:h.tapStop||Infinity
+ const depletion=daily?drawStart+h.water*24/daily:Infinity
+ const petDaily=h.pets*h.petWater
+ const demands={drink:people*(3-h.cookWater),cook:people*h.cookWater,pet:petDaily,hygiene:people*h.hygiene,flush:people*5*h.flushLitres,other:people*h.otherWater}
+ const env=daylight(h,hour)
+ const climate=thermal(h,hour,runtime)
+ const fullFood=h.pets?h.petFood*12/h.pets:Infinity
+ 
   const events = [
+ {at:h.tapStop||Infinity,key:"tap",text:"In deze variant stopt de toevoer van kraanwater. De voorraad wordt nu aangesproken."},
+ {at:h.tower||Infinity,key:"signal",text:"Mobiel bereik valt in dit voorbeeld weg. Plaatselijke continuïteit blijft onbekend."},
+ {at:h.clinic,key:"clinic",text:"De aangenomen noodvoeding van het voorbeeldgebouw is uitgeput. Zorg kan anders georganiseerd zijn."},
+ {at:fullFood,key:"pet",text:"Het dierenvoer is op bij twee porties per dier per dag."},
+ {at:72,key:"period",text:"De voorbereidingsperiode van 72 uur is voorbij. De storing kan langer duren. Verken ook dag vier tot zeven."},
     {
       at: 0,
       key: "out",
@@ -93,12 +116,12 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
       text: "Minder druk door veronderstelde pompuitval. De watervoorziening kan ook intact blijven.",
     },
     {
-      at: runtime + 2 * h.bank,
+      at: runtime + h.bank/h.phoneWatts,
       key: "bank",
       text: "Geen powerbankreserve. Je resterende gebruiksduur hangt af van de telefoonaccu en het verbruik.",
     },
     {
-      at: runtime + 2 * (h.bank + h.phone * 0.15),
+      at: runtime + (h.bank + h.phone * 0.15)/h.phoneWatts,
       key: "phone",
       text: "Telefoon leeg bij constant verbruik. Stand-bygebruik kan dit moment verschuiven.",
     },
@@ -122,25 +145,17 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
       (e) =>
         e.at <= hour &&
         (!(h.restore && e.at >= h.restore) ||
-          !["dark", "busy", "low", "bank", "phone"].includes(e.key)),
+          !["dark", "busy", "low", "bank", "phone","signal","clinic"].includes(e.key)),
     )
     .sort((a, b) => a.at - b.at);
   const has = (key: string) => events.some((e) => e.key === key);
   const grid = has("grid"),
     power = grid || !has("dark");
   const elapsed = left(Math.min(hour, h.restore || Infinity) - runtime);
-  const used = elapsed * 0.5;
+  const used = elapsed * h.phoneWatts;
   const bank = left(h.bank - used);
   const phone = left(h.phone - (left(used - h.bank) * 100) / 15);
-  const tau =
-    ({ Matig: 24, Gemiddeld: 48, Goed: 96 }[h.insulation] || 48) *
-    (h.house === "Appartement" ? 1.3 : h.house === "Vrijstaand" ? 0.75 : 1);
-  const temp = (start: number, end: number, t: number) =>
-    end + (start - end) * Math.exp(-elapsed / t);
-  const inside = (factor: number) => temp(20, h.outdoor, tau * factor);
-  const room = inside(1),
-    range = [inside(0.6), inside(1.4)].sort((a, b) => a - b);
-  const water = left(h.water - (h.draw ? (daily * hour) / 24 : 0)),
+  const water=left(h.water-left(hour-drawStart)*daily/24),
     food = left(h.food - (people * hour) / 8);
   const need: Record<number, number> = {
     3: left(daily * 3 - h.water),
@@ -162,16 +177,18 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
     food,
     bank,
     phone,
-    room,
-    range,
+    ...env,...climate,demands,drawStart,
+    petRemaining:left(h.petFood-h.pets*hour/12),
+    fixedOnline:power&&(grid||h.fixed),
+    clinic:grid||hour<h.clinic,
+    network:!has("signal"),
+    sanitation:has("tap")||(!power&&h.buildingPump)?"Spoelen onzeker":"Afvoer lokaal onbekend",
     battery: left(
       h.backup - (Math.min(hour, h.restore || Infinity) * h.load) / 1000,
     ),
-    fridge: temp(4, room, 12),
-    freezer: temp(-18, room, 30),
-    flush: (people * 5 * 6 * hour) / 24,
-    mobile: has("busy") ? "Mogelijk overbelast" : "Bereik mogelijk",
-    tap: has("low") ? "Lagere druk mogelijk" : "Druk mogelijk normaal",
+    flush:demands.flush*hour/24,
+    mobile:has("signal")?"Geen mobiel bereik":has("busy")?"Mogelijk overbelast":"Bereik mogelijk",
+    tap:has("tap")?"Geen toevoer":has("low")||h.buildingPump&&!power?"Lagere druk mogelijk":"Druk mogelijk normaal",
   };
 }
-export type State = ReturnType<typeof simulate>;
+export type State=ReturnType<typeof simulate>;
