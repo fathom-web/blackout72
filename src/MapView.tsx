@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Map, NavigationControl } from "maplibre-gl";
+import { points } from "./points";
+import { Map, Marker, NavigationControl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { places, missing } from "./geo";
 import type { LocationProps } from "./Local";
@@ -17,6 +18,7 @@ export default function MapView({ code, choose }: LocationProps) {
   const [layer, set] = useState(0),
     [error, fail] = useState(false),
     [selected, select] = useState("");
+  const mapRef = useRef<Map | null>(null);
   const town = places.find((t) => t.code === code);
   const key = ["gm", "pv", "vr", "vr"][layer] || "gm";
   const highlight =
@@ -74,11 +76,18 @@ export default function MapView({ code, choose }: LocationProps) {
               [7.3, 53.65],
             ],
         fitBoundsOptions: { padding: 18 },
+        locale: {
+          "NavigationControl.ZoomIn": "Inzoomen",
+          "NavigationControl.ZoomOut": "Uitzoomen",
+          "Map.Title": "Kaart van Nederland",
+        },
         attributionControl: false,
       });
+      mapRef.current = map;
       map.addControl(new NavigationControl({ showCompass: false }));
       map.on("error", () => fail(true));
       map.on("click", "area", (e) => {
+        select("");
         const name = e.features?.[0].properties?.name;
         if (key === "gm")
           choose(places.find((t) => t.name === name)?.code || "");
@@ -87,8 +96,57 @@ export default function MapView({ code, choose }: LocationProps) {
     } catch {
       fail(true);
     }
-    return () => map?.remove();
-  }, [town, highlight, key, choose]);
+    return () => {
+      map?.remove();
+      mapRef.current = null;
+    };
+  }, [key, choose]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const refresh = () => {
+      map.setPaintProperty("area", "fill-color", [
+        "case",
+        ["==", ["get", "name"], highlight],
+        "#fdb748",
+        "#285477",
+      ]);
+      if (town && !selected)
+        map.jumpTo({ center: [town.x, town.y], zoom: layer === 5 ? 9 : 7 });
+      else if (!town)
+        map.fitBounds(
+          [
+            [3.2, 50.7],
+            [7.3, 53.65],
+          ],
+          { padding: 18, duration: 0 },
+        );
+    };
+    if (map.isStyleLoaded()) refresh();
+    else map.once("load", refresh);
+    const markers =
+      layer === 5
+        ? points.map((p) => {
+            const button = document.createElement("button");
+            button.textContent = "P";
+            button.className = "pilot";
+            button.title = p.name + " · oefenlocatie";
+            button.setAttribute("aria-label", button.title);
+            button.onclick = (e) => {
+              e.stopPropagation();
+              choose(places.find((t) => t.name === p.town)?.code || "");
+              map.flyTo({ center: p.coords, zoom: 12 });
+            };
+            return new Marker({ element: button })
+              .setLngLat(p.coords)
+              .addTo(map);
+          })
+        : [];
+    return () => {
+      map.off("load", refresh);
+      markers.forEach((m) => m.remove());
+    };
+  }, [key, layer, highlight, town, selected, choose]);
   return (
     <>
       <label>
@@ -107,7 +165,31 @@ export default function MapView({ code, choose }: LocationProps) {
           ))}
         </select>
       </label>
-      {layer > 3 && <p>{missing} Alleen gemeentegrenzen zichtbaar.</p>}
+      {layer === 5 && (
+        <>
+          <p>
+            De P markeert een historische oefenlocatie. Geen bevestigde
+            openstelling. Kies een locatie voor de gemeentelijke bron en het
+            adres.
+          </p>
+          <div className="row">
+            {points.map((p) => (
+              <button
+                key={p.name}
+                onClick={() => {
+                  choose(places.find((t) => t.name === p.town)?.code || "");
+                  mapRef.current?.flyTo({ center: p.coords, zoom: 12 });
+                }}
+              >
+                {p.name} · {p.town}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {layer > 3 && layer !== 5 && (
+        <p>{missing} Alleen gemeentegrenzen zichtbaar.</p>
+      )}
       <div className="map" ref={container} />
       {error && <p>Kaart niet beschikbaar. Gebruik de gemeentelijst.</p>}
       <small>

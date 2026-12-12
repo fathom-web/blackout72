@@ -2,6 +2,7 @@ import { useState, lazy, Suspense } from "react";
 import { places, lookup, missing, station, valid } from "./geo";
 import regions from "./regions.json";
 import areas from "./areas.json";
+import { nearby, municipal } from "./points";
 import { Cite } from "./sources";
 const MapView = lazy(() => import("./MapView"));
 export type LocationProps = { code: string; choose: (code: string) => void };
@@ -28,13 +29,62 @@ export function LocalInfo({ code }: { code: string }) {
           </p>
           <small>
             Indicatie op basis van het CBS-gemeentepunt (2025). Controleer je
-            regio. Drinkwaterbedrijf, netbeheerder en gemeentelijke crisislink
-            zijn hier niet geverifieerd.
+            regio. Je huishoudgegevens en uitvaltijden staan los van de
+            postcode.
           </small>
+          {municipal[t.name] ? (
+            <p>
+              <a href={municipal[t.name]}>
+                Crisisinformatie van de gemeente {t.name} ↗
+              </a>
+            </p>
+          ) : (
+            <p>
+              Voor deze gemeente is nog geen afzonderlijke crisislink
+              gecontroleerd.
+            </p>
+          )}
+          {t.name === "Rotterdam" ? (
+            <p>
+              In Rotterdam werken waterbedrijf Evides en netbeheerder Stedin
+              volgens{" "}
+              <a href="https://www.evides.nl/over-evides/nieuws-en-media/nieuws/2018/samenwerking-gemeente-rotterdam-stedin-en-evides-succesvol">
+                deze publicatie uit 2018
+              </a>
+              . Controleer de actuele aanbieder op je eigen adres.
+            </p>
+          ) : (
+            <p>
+              Drinkwaterbedrijf en elektriciteitsnetbeheerder zijn voor dit
+              adres niet geverifieerd. Controleer je eigen contract of factuur.
+            </p>
+          )}
         </>
       )}
+      <h3>Noodsteunpunten</h3>
+      {nearby(t?.name).map((p) => (
+        <article key={p.name}>
+          <b>
+            {p.type} · {p.name}
+          </b>
+          <p>
+            {p.address} · gemeente {p.town}
+          </p>
+          <p>{p.purpose}</p>
+          <p>
+            Activering onbekend. Ga hier niet op basis van deze oefening
+            naartoe.
+          </p>
+          <a href={p.source}>Gemeentelijke publicatie van {p.published}</a> ·{" "}
+          <a href={p.addressSource}>Adres</a>
+          <p>Gecontroleerd op {p.verified}</p>
+        </article>
+      ))}
       <p>
-        {missing} <Cite id="aid" />
+        {nearby(t?.name).length
+          ? "Geen actuele openstelling geverifieerd. Raadpleeg de gemeente."
+          : missing}{" "}
+        <Cite id="aid" />
       </p>
     </>
   );
@@ -127,6 +177,9 @@ export function Local(props: LocationProps) {
         <MapView {...props} />
       </Suspense>
       <LocalInfo code={props.code} />
+      <button onClick={() => window.print()}>
+        Lokale informatie afdrukken of opslaan als pdf
+      </button>
     </>
   );
 }
