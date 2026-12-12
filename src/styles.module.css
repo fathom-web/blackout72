@@ -1,19 +1,35 @@
-.scene {
+.scene,
+.scene > div {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  content: "";
+  background: url("/nacht.webp") var(--frame, center) / cover no-repeat;
+  pointer-events: none;
+  transition:
+    opacity 0.65s,
+    filter 0.65s;
 }
-.scene {
-  background: url("/gracht.webp") 65% center/cover no-repeat;
-  transition: filter 0.9s;
+.scene .evening {
+  background-image: url("/avond.webp");
 }
-.dark .scene {
-  filter: grayscale(0.95) brightness(0.42) sepia(0.4) hue-rotate(155deg);
+.scene .day {
+  background-image: url("/dag.webp");
 }
-@media (max-width: 700px) {
-  .scene {
-    background-size: auto 50%;
-    background-position: 78% bottom;
+.scene .rain {
+  background: repeating-linear-gradient(
+    105deg,
+    #aaccee55 0 1px,
+    transparent 1px 41px
+  );
+  mask-image: repeating-linear-gradient(
+    2deg,
+    #0005,
+    transparent 24px,
+    transparent 63px
+  );
+  animation: drizzle 1s linear infinite;
+}
+@keyframes drizzle {
+  to {
+    background-position: -85px 0;
   }
 }

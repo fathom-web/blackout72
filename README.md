@@ -6,7 +6,9 @@ Onafhankelijke Nederlandse oefenomgeving voor huishoudens. De tijdlijn beschrijf
 
 ## [Open de wijk](https://fathom-web.github.io/blackout72/#simulatie)
 
-Kies het beginuur in Mijn huishouden. Open de wijk en schakel tussen de woning, water, voeding, telefoon, verbanden en vergelijking. De tijdlijn blijft op hetzelfde uur. Met de pijlen spring je tussen gebeurtenissen. In de vergelijking kun je de reserve van huishouden B aanpassen. Kies 7 dagen om het venster te vergroten.
+Schakel op de startpagina het licht in de straat aan en uit. Kies het beginuur in Mijn huishouden. Tik in de wijk op een van de vier symbolen voor uitleg over woningen, verkeer, winkels of zorg. Het wijkschema toont een schematische weergave van de voorzieningen. Open de wijk en schakel tussen de woning, water, voeding, telefoon, verbanden en vergelijking. De tijdlijn blijft op hetzelfde uur. Met de pijlen spring je tussen gebeurtenissen. In de vergelijking kun je de reserve van huishouden B aanpassen. Kies 7 dagen om het venster te vergroten.
+
+De beelden van dezelfde straat bij avond, nacht en dag en de vier hoofdstukillustraties zijn met beeldgeneratie gemaakt. De straat is fictief en geeft geen informatie over een echte locatie. De bediening en het tijdstip bepalen welke lagen zichtbaar zijn.
 
 De lokale kaart bevat tien gemeentelijke verwijzingen en drie openbare oefenlocaties. Gebruik het menu Kaartlaag om de pilots te tonen. De knop onder de lokale informatie opent de afdrukweergave. Bevestig openstelling altijd via de lokale overheid.
 

@@ -11,17 +11,20 @@ import {
   Menu,
   X,
   Power,
-  ZapOff,
-  RadioTower,
-  Droplets,
-  House,
+  Play,
+  Users,
+  Clock,
+  Droplet,
+  Utensils,
   ChevronRight,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./styles.css";
 import "./living.css";
-import styles from "./styles.module.css";
-import { defaults, names, simulate, type Scenario } from "./engine";
+import "@fontsource/anton/latin.css";
+import { Lightscape } from "./Lightscape";
+import "./cinema.css";
+import { defaults, names, simulate, fmt, type Scenario } from "./engine";
 import { Setup } from "./Setup";
 import { Local } from "./Local";
 const Simulation = lazy(() => import("./Simulation"));
@@ -53,10 +56,10 @@ const icons = [
   Info,
 ];
 const phases = [
-  [0, ZapOff, "De stroom valt uit", "Wat werkt er nog in huis?"],
-  [12, RadioTower, "Contact houden", "Hoe blijf je bereikbaar?"],
-  [24, Droplets, "Water en eten", "Hoe lang gaat je voorraad mee?"],
-  [72, House, "Drie dagen verder", "Wat heeft je huishouden nodig?"],
+  [0, "De stroom valt uit", "Wat werkt er nog in huis?"],
+  [12, "Contact houden", "Hoe blijf je bereikbaar?"],
+  [24, "Water en eten", "Hoe lang gaat je voorraad mee?"],
+  [72, "Drie dagen verder", "Wat heeft je huishouden nodig?"],
 ] as const;
 function Intro({ jump }: { jump: (n: number) => void }) {
   const [lit, light] = useState(true);
@@ -73,8 +76,8 @@ function Intro({ jump }: { jump: (n: number) => void }) {
   }, [starting]);
   return (
     <>
-      <section className={"hero " + (lit ? "" : styles.dark)}>
-        <div className={styles.scene} />
+      <section className="hero">
+        <Lightscape lit={lit} />
         <div className="wrap">
           <div className="intro">
             <div className="eyebrow">Interactieve simulatie</div>
@@ -84,28 +87,28 @@ function Intro({ jump }: { jump: (n: number) => void }) {
               <span>Geen stroom.</span>
             </h1>
             <p>Wat betekent dat voor jou?</p>
-            <button
-              className="primary start"
-              disabled={starting}
-              onClick={() => {
-                light(false);
-                jump(0);
-                start(true);
-              }}
-            >
-              {starting ? "De stroom valt uit…" : "Start de simulatie"}{" "}
-              <ArrowRight />
-            </button>
-            <div className="links">
-              <a href="#omgeving">
-                <MapPin />
+            <div className="actions">
+              <button
+                className="primary start"
+                disabled={starting}
+                onClick={() => {
+                  light(false);
+                  jump(0);
+                  start(true);
+                }}
+              >
+                <Play fill="currentColor" size={18} />
+                {starting ? "De stroom valt uit…" : "Start de simulatie"}
+              </button>
+              <a className="locate" href="#omgeving">
+                <MapPin size={20} />
                 Bekijk mijn omgeving
               </a>
-              <a href="#voorbereiding">
-                <ClipboardCheck />
-                Controleer mijn voorbereiding
-              </a>
             </div>
+            <a className="prepare" href="#voorbereiding">
+              <ClipboardCheck size={18} />
+              Controleer mijn voorbereiding <ArrowRight size={16} />
+            </a>
           </div>
           <button
             className="switch"
@@ -129,13 +132,13 @@ function Intro({ jump }: { jump: (n: number) => void }) {
             </a>
           </div>
           <div className="four">
-            {phases.map(([hour, Icon, title, text]) => (
+            {phases.map(([hour, title, text]) => (
               <a key={hour} href="#simulatie" onClick={() => jump(hour)}>
-                <Icon size={24} />
+                <div className="still" />
                 <b>{String(hour).padStart(2, "0")} uur</b>
                 <strong>{title}</strong>
                 <small>{text}</small>
-                <ChevronRight size={18} />
+                <ChevronRight size={20} />
               </a>
             ))}
           </div>
@@ -226,7 +229,7 @@ function App() {
       <header>
         <div className="wrap">
           <a href="#home" className="brand">
-            <img src="./icon.svg" width="39" alt="" />
+            <img src="./icon.svg" width="32" alt="" />
             BLACKOUT<span>72</span>
           </a>
           <nav className={menu ? "open" : ""}>
@@ -235,10 +238,7 @@ function App() {
               return (
                 <a
                   key={k}
-                  href={
-                    "#" +
-                    (k === "simulatie" && page === "home" ? "instellen" : k)
-                  }
+                  href={"#" + k}
                   aria-current={
                     page === k || (k === "simulatie" && page === "instellen")
                       ? "page"
@@ -252,11 +252,6 @@ function App() {
               );
             })}
           </nav>
-          <div className="railfoot">
-            <span>NL</span> · Nederland
-            <br />
-            <small>Educatieve simulatie</small>
-          </div>
           <button
             className="hamb"
             aria-label="Menu"
@@ -289,29 +284,64 @@ function App() {
                 page === "simulatie" ? "wrap content living" : "wrap content"
               }
             >
-              <div className="eyebrow">Blackout 72 · educatieve simulatie</div>
-              <h1>{routes[page]}</h1>
+              <div className="pageTitle">
+                {page !== "simulatie" && (
+                  <div className="eyebrow">
+                    Blackout 72 · educatieve simulatie
+                  </div>
+                )}
+                <h1>{routes[page]}</h1>
+              </div>
               {(page === "instellen" || page === "voorbereiding") && (
-                <>
-                  <Setup {...setup} />
-                  {ready ? (
-                    <a
-                      className="primary"
-                      href={page === "instellen" ? "#simulatie" : "#rapport"}
-                      onClick={() => {
-                        jump(page === "instellen" ? 0 : 72);
-                        change(names[0]);
-                      }}
-                    >
-                      {page === "instellen"
-                        ? "Naar de tijdlijn"
-                        : "Bekijk mijn rapport"}
-                      <ArrowRight />
-                    </a>
-                  ) : (
-                    <p>Voer minimaal één persoon in.</p>
-                  )}
-                </>
+                <div className="configure">
+                  <div className="questions">
+                    <Setup {...setup} />
+                  </div>
+                  <aside className="selection">
+                    <img alt="" src="./woning.webp" width="430" />
+                    <div className="totals">
+                      <h2>Jouw instellingen</h2>
+                      <div>
+                        <Users />
+                        Personen<strong>{home.adults + home.kids}</strong>
+                      </div>
+                      <div>
+                        <Clock />
+                        Starttijd
+                        <strong>
+                          {String(home.start).padStart(2, "0")}:00
+                        </strong>
+                      </div>
+                      <div>
+                        <Droplet />
+                        Flessenwater<strong>{fmt(home.water)} l</strong>
+                      </div>
+                      <div>
+                        <Utensils />
+                        Maaltijdporties<strong>{home.food}</strong>
+                      </div>
+                      {ready ? (
+                        <a
+                          className="primary"
+                          href={
+                            page === "instellen" ? "#simulatie" : "#rapport"
+                          }
+                          onClick={() => {
+                            jump(page === "instellen" ? 0 : 72);
+                            change(names[0]);
+                          }}
+                        >
+                          {page === "instellen"
+                            ? "Naar de tijdlijn"
+                            : "Bekijk mijn rapport"}
+                          <ArrowRight />
+                        </a>
+                      ) : (
+                        <p>Voer minimaal één persoon in.</p>
+                      )}
+                    </div>
+                  </aside>
+                </div>
               )}
               {page === "omgeving" && (
                 <>

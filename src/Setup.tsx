@@ -98,15 +98,16 @@ export function Setup({
   return (
     <>
       <p>
-        Controleer het voorbeeld en pas aan wat je weet. Je kunt zonder postcode
-        beginnen. De voorbeeldwaarden blijven op dit apparaat. Een postcode gaat
-        alleen na Zoeken naar PDOK. De regionale variant gebruikt jouw
-        instellingen. Andere scenario’s kunnen enkele waarden vervangen.
+        Pas het voorbeeld aan of ga direct verder. Je gegevens blijven op dit
+        apparaat. De regionale simulatie gebruikt je eigen instellingen. Andere
+        scenario’s kunnen enkele waarden vervangen.
       </p>
       <Locator {...props} />
       {groups.map(([group, fields], i) => (
         <details key={group} open={i < 2}>
-          <summary>{group}</summary>
+          <summary>
+            <span>{String(i + 1).padStart(2, "0")}</span> {group}
+          </summary>
           {group === "Voorraad" && (
             <p>
               Bekijk de officiële lijst voor de eerste 72 uur.{" "}

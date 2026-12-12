@@ -1,5 +1,13 @@
 import { lazy, Suspense, useState, useMemo, useEffect } from "react";
 import {
+  Building2,
+  House as HouseIcon,
+  Droplet,
+  Utensils,
+  Smartphone,
+  Workflow,
+  ChartNoAxesCombined,
+  Thermometer,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -27,6 +35,7 @@ import { services } from "./domains";
 
 import { LocalInfo } from "./Local";
 import { Cite } from "./sources";
+const metricIcons = [Droplet, Utensils, Smartphone, Thermometer];
 function Metrics({ s }: { s: State }) {
   return (
     <div className="metrics">
@@ -35,12 +44,16 @@ function Metrics({ s }: { s: State }) {
         ["Porties", fmt(s.food)],
         ["Telefoon", fmt(s.phone) + "%"],
         ["Binnen", fmt(s.room) + " °C"],
-      ].map(([name, value]) => (
-        <div key={name}>
-          <small>{name}</small>
-          <strong key={value}>{value}</strong>
-        </div>
-      ))}
+      ].map(([name, value], i) => {
+        const Icon = metricIcons[i];
+        return (
+          <div key={name}>
+            <Icon size={22} />
+            <small>{name}</small>
+            <strong key={value}>{value}</strong>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -94,6 +107,15 @@ type Props = {
   change: (name: Scenario) => void;
   jump: (hour: number) => void;
 };
+const tabs = [
+  Building2,
+  HouseIcon,
+  Droplet,
+  Utensils,
+  Smartphone,
+  Workflow,
+  ChartNoAxesCombined,
+];
 const sections = [
   "Wijk",
   "Woning",
@@ -175,7 +197,17 @@ export default function Simulation({
   return (
     <div className={"experience " + (wide ? "wide" : "")}>
       <div className="simtop">
-        <strong>Simulatie</strong>
+        <div className="viewbar">
+          {sections.map((name, i) => {
+            const Icon = tabs[i];
+            return (
+              <button key={i} aria-pressed={i === view} onClick={() => move(i)}>
+                <Icon size={18} />
+                {name}
+              </button>
+            );
+          })}
+        </div>
         <ScenarioSelect
           label="Scenario"
           value={scenario}
@@ -188,13 +220,7 @@ export default function Simulation({
           {wide ? <Minimize2 /> : <Maximize2 />}
         </button>
       </div>
-      <div className="viewbar">
-        {sections.map((name, i) => (
-          <button key={i} aria-pressed={i === view} onClick={() => move(i)}>
-            {name}
-          </button>
-        ))}
-      </div>
+      {view === 0 && <Street key={scenario + replay} s={s} />}
       <div className="timeline">
         <div className="transport">
           <strong>
@@ -274,10 +300,21 @@ export default function Simulation({
           </label>
         </div>
         <div className="track">
+          <div className="ticks" aria-hidden="true">
+            {Array.from({ length: max === 72 ? 7 : 8 }, (_, i) => (
+              <small key={i}>{i * (max === 72 ? 12 : 24)} u</small>
+            ))}
+          </div>
           {points.map((t) => (
             <i style={{ left: (t / max) * 100 + "%" }} key={t} />
           ))}
           <input
+            style={{
+              background:
+                "linear-gradient(90deg, var(--amber) " +
+                (hour / max) * 100 +
+                "%, #425265 0%) center / 100% 4px no-repeat",
+            }}
             type="range"
             min="0"
             max={max}
@@ -305,7 +342,6 @@ export default function Simulation({
           </small>
         </div>
       )}
-      {view === 0 && <Street key={scenario + replay} s={s} />}
       {view === 1 && <House s={s} />}
       {view === 2 && <Water s={s} />}
       {view === 3 && <Food s={s} />}

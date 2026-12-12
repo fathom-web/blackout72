@@ -160,3 +160,27 @@ test("vergelijking gebruikt beide scenario’s en handmatige voorraad", async ({
   await page.getByText("Gegevenstabel", { exact: false }).click();
   await expect(page.getByRole("table")).toContainText("47");
 });
+
+test("lichtschakelaar, wijklocaties en uitklapbaar schema", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const light = page.getByRole("switch", { name: "Stroom in de straat" });
+  await light.click();
+  await expect(light).not.toBeChecked();
+  await page.getByRole("link", { name: "Simulatie", exact: true }).click();
+  await page.getByRole("button", { name: "In de winkel" }).click();
+  await expect(
+    page.getByRole("heading", { name: "In de winkel" }),
+  ).toBeVisible();
+  await page.getByRole("slider").press("ArrowRight");
+  await expect(page.getByText(/De kassa en koeling/)).toBeVisible();
+  await page.getByRole("button", { name: "Wijkschema" }).click();
+  await expect(
+    page.getByRole("img", { name: /Nederlandse woonwijk/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sluit schema" }).click();
+  await expect(
+    page.getByRole("img", { name: /Nederlandse woonwijk/ }),
+  ).toBeHidden();
+});

@@ -22,7 +22,16 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     if (!js.headers.get("content-type")?.includes("javascript"))
       throw Error("JavaScript ontbreekt");
     await Promise.all(
-      ["woning.webp", "gracht.webp", "sw.js", "app.webmanifest"].map(get),
+      [
+        "woning.webp",
+        "gracht.webp",
+        "avond.webp",
+        "nacht.webp",
+        "dag.webp",
+        "momenten.webp",
+        "sw.js",
+        "app.webmanifest",
+      ].map(get),
     );
     console.log("Pages gecontroleerd", root.href, expected);
     break;
