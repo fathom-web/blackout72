@@ -13,10 +13,16 @@ test("configuratie, toetsenbord, rapport en offline herladen", async ({
   await page.getByLabel("Koelkast", { exact: true }).click();
   await expect(page.getByText(/Geen meting/)).toBeVisible();
   await page.getByText("Mijn voorbereidingsrapport").click();
+  await expect(
+    page.getByRole("heading", { name: "Mijn voorbereidingsrapport" }),
+  ).toBeVisible();
   await expect(page.getByText(/27 l en/)).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
   await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Mijn voorbereidingsrapport" }),
+  ).toBeVisible();
   await expect(page.getByText(/27 l en/)).toBeVisible();
   await expect(page.getByText(/Offline ·/)).toBeVisible();
 });
