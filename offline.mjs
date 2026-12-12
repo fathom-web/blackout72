@@ -1,9 +1,13 @@
-import {readdirSync,writeFileSync,statSync} from 'node:fs'
-const assets=readdirSync('dist',{recursive:true}).filter(p=>statSync('dist/'+p).isFile())
-writeFileSync('dist/sw.js',`
+import { readdirSync, writeFileSync, statSync } from "node:fs";
+const assets = readdirSync("dist", { recursive: true }).filter((p) =>
+  statSync("dist/" + p).isFile(),
+);
+writeFileSync(
+  "dist/sw.js",
+  `
 const prefix='b72:'+self.registration.scope+':'
 const version=prefix+'${Date.now()}'
-const assets=${JSON.stringify(['./',...assets])}
+const assets=${JSON.stringify(["./", ...assets])}
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(assets)
@@ -15,7 +19,8 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',event=>{
  if(event.request.method==='GET'&&event.request.url.startsWith(self.registration.scope)){
- event.respondWith(caches.open(version).then(async cache=>(await cache.match(event.request))||fetch(event.request)))
+ event.respondWith(caches.open(version).then(async cache=>(await cache.match(event.request,{ignoreVary:true}))||fetch(event.request)))
  }
 })
-`)
+`,
+);

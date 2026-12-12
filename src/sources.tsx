@@ -1,27 +1,151 @@
-const denk='https://www.denkvooruit.nl/'
-const warn='bereid-je-voor/zo-krijg-je-een-waarschuwing/'
-const source=(title:string,path:string,topic:string,org='Denk vooruit')=>({title,url:path.startsWith('https')?path:denk+path,topic,org,checked:'2026-12-12',area:'Nederland',published:null})
-export const sources={
- kit:source('Stel je noodpakket samen','bereid-je-voor/stel-je-noodpakket-samen','3 liter per persoon per dag, houdbaar eten, zaklamp, contant geld en radio'),
- power:source('Geen stroom','risicos/risicos-in-nederland/geen-stroom','Mogelijke uitval van verwarming, telefonie en waterdruk'),
- food:source('Wat moet ik doen met mijn eten bij een stroomstoring?','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/veilig-eten/wat-moet-ik-doen-met-het-eten-in-de-koelkast-of-vriezer-bij-een-stroomstoring.aspx','Meet de echte temperatuur en volg het advies per product.','Voedingscentrum'),
- radio:source('Radio',warn+'radio','Regionale zenders en frequenties'),
- region:source('Jouw veiligheidsregio',warn+'jouw-veiligheidsregio','Regionale crisisinformatie'),
- aid:source('Noodsteunpunten','veelgestelde-vragen/noodsteunpunten','Controleer de informatie van je gemeente'),
- geo:source('Gebiedsindelingen','https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections','Grenzen en gemeentepunten, 2025','CBS via PDOK'),
- pc:source('Locatieserver','https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=1012JS&fq=type:postcode','BAG-postcodes, voorbeeldantwoord','PDOK')
+const denk = "https://www.denkvooruit.nl/";
+const warn = "bereid-je-voor/zo-krijg-je-een-waarschuwing/";
+const source = (
+  title: string,
+  path: string,
+  topic: string,
+  org = "Denk vooruit",
+) => ({
+  title,
+  url: path.startsWith("https") ? path : denk + path,
+  topic,
+  org,
+  checked: "2026-12-12",
+  area: "Nederland",
+  published:
+    (
+      {
+        "bereid-je-voor/stel-je-noodpakket-samen": "2025-08-26",
+        "risicos/risicos-in-nederland/geen-stroom": "2024-10-09",
+        [warn + "radio"]: "2025-08-26",
+        [warn + "jouw-veiligheidsregio"]: "2025-08-26",
+        "veelgestelde-vragen/noodsteunpunten": "2025-11-17",
+        "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/veiligheidsregios-en-crisisbeheersing/wat-zit-er-in-een-noodpakket":
+          "2011-02-15",
+      } as Record<string, string>
+    )[path] ?? null,
+});
+export const sources = {
+  rijk: source(
+    "Wat zit er in een noodpakket?",
+    "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/veiligheidsregios-en-crisisbeheersing/wat-zit-er-in-een-noodpakket",
+    "Voor de eerste 72 uur adviseert de Rijksoverheid € 70 per volwassene en € 30 per kind. Bouw de voorraad rustig op met verschillende biljetten en munten.",
+    "Rijksoverheid",
+  ),
+  kit: source(
+    "Stel je noodpakket samen",
+    "bereid-je-voor/stel-je-noodpakket-samen",
+    "3 liter per persoon per dag, houdbaar eten, zaklamp, contant geld en radio",
+  ),
+  power: source(
+    "Geen stroom",
+    "risicos/risicos-in-nederland/geen-stroom",
+    "Mogelijke uitval van verwarming, telefonie en waterdruk",
+  ),
+  food: source(
+    "Wat moet ik doen met mijn eten bij een stroomstoring?",
+    "https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/veilig-eten/wat-moet-ik-doen-met-het-eten-in-de-koelkast-of-vriezer-bij-een-stroomstoring.aspx",
+    "Meet de echte temperatuur en volg het advies per product.",
+    "Voedingscentrum",
+  ),
+  radio: source("Radio", warn + "radio", "Regionale zenders en frequenties"),
+  region: source(
+    "Jouw veiligheidsregio",
+    warn + "jouw-veiligheidsregio",
+    "Regionale crisisinformatie",
+  ),
+  aid: source(
+    "Noodsteunpunten",
+    "veelgestelde-vragen/noodsteunpunten",
+    "Controleer de informatie van je gemeente",
+  ),
+  area: source(
+    "Postcodegebieden 2024",
+    "https://api.pdok.nl/cbs/postcode4/ogc/v1/collections",
+    "Omgevingsadressendichtheid en woningvoorraad, selectie uit de PC4-cijfers · CC BY 4.0",
+    "CBS via PDOK",
+  ),
+  geo: source(
+    "Gebiedsindelingen",
+    "https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections",
+    "Grenzen en gemeentepunten, 2025",
+    "CBS via PDOK",
+  ),
+  pc: source(
+    "Locatieserver",
+    "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=1012JS&fq=type:postcode",
+    "BAG-postcodes, voorbeeldantwoord",
+    "PDOK",
+  ),
+};
+export function Cite({ id }: { id: keyof typeof sources }) {
+  const s = sources[id];
+  return (
+    <a href={s.url} target="_blank" rel="noreferrer">
+      {s.org} · {s.title} ↗
+    </a>
+  );
 }
-export function Cite({id}:{id:keyof typeof sources}){
- const s=sources[id];return <a href={s.url} target="_blank" rel="noreferrer">{s.org} · {s.title} ↗</a>
+export function Knowledge() {
+  return (
+    <>
+      <h2>Zo werkt het model</h2>
+      <p>
+        Een uur is een rekenstap. De uitval begint op uur nul. Elke stap
+        verwerkt alle gebeurtenissen tot dat tijdstip opnieuw. Terugspoelen
+        geeft dus dezelfde uitkomst. Een scenario overschrijft alleen de
+        genoemde instellingen. Tijden voor drukverlies, herstel en netwerkdruk
+        zijn voorbeelden zonder kansschatting of voorspellende waarde.
+      </p>
+      <h3>Water en eten</h3>
+      <p>
+        Het voorraadadvies van <Cite id="kit" /> is 3 liter per persoon per dag.
+        Dit is geen fysiologisch minimum. We gebruiken dit als rekenwaarde voor
+        drinken en koken, plus je eigen schatting per dier. We verdelen het
+        gebruik en drie porties per persoon gelijkmatig over de dag. Zeven dagen
+        is een extrapolatie. Spoelwater (vijf keer zes liter per persoon per
+        dag) staat apart. Aankopen, bijvullen en dierenvoer tellen niet mee.
+      </p>
+      <h3>Energie en verbinding</h3>
+      <p>
+        Alleen bruikbare noodstroom telt. Deel wattuur door het constante
+        vermogen in watt. Zonnepanelen tellen niet mee omdat eilandbedrijf niet
+        is bevestigd. Bij uitval van de huisvoeding gebruiken we eerst de
+        powerbank en daarna de telefoon (15 Wh, verbruik 0,5 W). Geen
+        laadverlies of herladen. Een werkende router garandeert geen internet.
+        4G, 5G en bellen hangen af van plaatselijke omstandigheden.
+      </p>
+      <h3>Temperatuur</h3>
+      <p>
+        Na t uur zonder voeding is de binnentemperatuur buiten + (20 − buiten) ×
+        exp(−t/τ). τ is 24, 48 of 96 uur bij matige, gemiddelde of goede
+        isolatie. Factor 1,3 voor appartementen en 0,75 voor vrijstaande huizen.
+        We variëren τ met 40% naar beide kanten om gevoeligheid te tonen. Dit is
+        geen statistisch interval. Alle verwarmingsopties vereisen in dit
+        voorbeeld stroom. Koelkast en vriezer starten op 4 en −18 °C met τ van
+        12 en 30 uur richting de berekende kamertemperatuur. Na herstel
+        bevriezen deze schattingen. Geen zoninstraling, deurgebruik of actieve
+        koeling in het model.
+      </p>
+      <p>
+        Alle rekenwaarden zonder bron zijn educatieve aannames. Gebruik voor
+        voedselveiligheid een thermometer en het advies van het Voedingscentrum.
+        Het model geeft geen medisch advies. Zoek bij acute nood direct hulp via
+        112.
+      </p>
+      <h2>Bronnen en controle</h2>
+      {Object.entries(sources).map(([k, s]) => (
+        <article key={k}>
+          <Cite id={k as keyof typeof sources} />
+          <p>{s.topic}</p>
+          <small>
+            {s.area} · gecontroleerd {s.checked} ·{" "}
+            {s.published
+              ? "eerste publicatie " + s.published
+              : "publicatiedatum niet vastgesteld"}
+          </small>
+        </article>
+      ))}
+    </>
+  );
 }
-export function Knowledge(){return <>
-<h2>Zo werkt het model</h2>
-<p>Een uur is een rekenstap. De uitval begint op uur nul. Elke stap verwerkt alle gebeurtenissen tot dat tijdstip opnieuw. Terugspoelen geeft dus dezelfde uitkomst. Een scenario overschrijft alleen de genoemde instellingen. Tijden voor drukverlies, herstel en netwerkdruk zijn voorbeelden zonder kansschatting of voorspellende waarde.</p>
-<h3>Water en eten</h3>
-<p>Het voorraadadvies van <Cite id="kit"/> is 3 liter per persoon per dag. Dit is geen fysiologisch minimum. We gebruiken dit als rekenwaarde voor drinken en koken, plus je eigen schatting per dier. We verdelen het gebruik en drie porties per persoon gelijkmatig over de dag. Zeven dagen is een extrapolatie. Spoelwater (vijf keer zes liter per persoon per dag) staat apart. Aankopen, bijvullen en dierenvoer tellen niet mee.</p>
-<h3>Energie en verbinding</h3>
-<p>Alleen bruikbare noodstroom telt. Deel wattuur door het constante vermogen in watt. Zonnepanelen tellen niet mee omdat eilandbedrijf niet is bevestigd. Bij uitval van de huisvoeding gebruiken we eerst de powerbank en daarna de telefoon (15 Wh, verbruik 0,5 W). Geen laadverlies of herladen. Een werkende router garandeert geen internet. 4G, 5G en bellen hangen af van plaatselijke omstandigheden.</p>
-<h3>Temperatuur</h3>
-<p>Na t uur zonder voeding is de binnentemperatuur buiten + (20 − buiten) × exp(−t/τ). τ is 24, 48 of 96 uur bij matige, gemiddelde of goede isolatie. Factor 1,3 voor appartementen en 0,75 voor vrijstaande huizen. We variëren τ met 40% naar beide kanten om gevoeligheid te tonen. Dit is geen statistisch interval. Alle verwarmingsopties vereisen in dit voorbeeld stroom. Koelkast en vriezer starten op 4 en −18 °C met τ van 12 en 30 uur richting de berekende kamertemperatuur. Na herstel bevriezen deze schattingen. Geen zoninstraling, deurgebruik of actieve koeling in het model.</p>
-<p>Alle rekenwaarden zonder bron zijn educatieve aannames. Gebruik voor voedselveiligheid een thermometer en het advies van het Voedingscentrum. Het model geeft geen medisch advies. Zoek bij acute nood direct hulp via 112.</p>
-<h2>Bronnen en controle</h2>{Object.entries(sources).map(([k,s])=><article key={k}><Cite id={k as keyof typeof sources}/><p>{s.topic}</p><small>{s.area} · gecontroleerd {s.checked} · publicatiedatum niet vastgesteld</small></article>)}</>}

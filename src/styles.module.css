@@ -1,4 +1,19 @@
-.scene{position:absolute;inset:0;z-index:-1;content:''}
-.scene{background:url('/gracht.webp') 65% center/cover no-repeat;transition:filter .9s}
-.dark .scene{filter:grayscale(.95) brightness(.42) sepia(.4) hue-rotate(155deg)}
-@media(max-width:700px){.scene{background-size:auto 50%;background-position:78% bottom}}
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+.scene {
+  background: url("/gracht.webp") 65% center/cover no-repeat;
+  transition: filter 0.9s;
+}
+.dark .scene {
+  filter: grayscale(0.95) brightness(0.42) sepia(0.4) hue-rotate(155deg);
+}
+@media (max-width: 700px) {
+  .scene {
+    background-size: auto 50%;
+    background-position: 78% bottom;
+  }
+}

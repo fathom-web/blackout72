@@ -1,17 +1,159 @@
-import {defaults,type Home} from './engine'
-import {Locator,type LocationProps} from './Local'
-const groups: [string, [keyof Home,string,string[]?][]][]=[
-['Huishouden',[['adults','Volwassenen'],['kids','Kinderen'],['pets','Huisdieren'],['animal','Soort dier',['Hond','Kat','Anders']],['petWater','Liter per dier per dag'],['care','Extra toegankelijkheid of stroomafhankelijke zorg nodig']]],
-['Voorraad',[['water','Flessenwater (liter)'],['food','Houdbare maaltijdporties'],['cash','Contant geld (€)'],['medicine','Medicijnen (dagen)'],['vehicle','Tank of voertuigaccu (%)'],['draw','Gebruik flessenwater vanaf uur nul']]],
-['Woning en energie',[['house','Woningtype',['Rijtjeshuis','Appartement','Vrijstaand']],['insulation','Isolatie',['Matig','Gemiddeld','Goed']],['heat','Verwarming',['Cv-ketel','Warmtepomp','Elektrisch','Stadswarmte']],['cook','Koken',['Elektrisch','Gas','Geen']],['solar','Zonnepanelen'],['backup','Bruikbare noodstroom thuisaccu (kWh)'],['load','Aangesloten vermogen (W)'],['phone','Telefoon (%)'],['bank','Bruikbare powerbanks samen (Wh)'],['radio','Radio op batterijen'],['torch','Zaklamp'],['cells','Reservebatterijen']]],
-['Scenarioaannames · 0 uur betekent geen verandering',[['outdoor','Buiten (°C)'],['restore','Netherstel na (uur)'],['congestion','Netwerkdruk na (uur)'],['pressure','Drukverlies water na (uur)']]]
-]
-export function Setup({home,update,...props}:LocationProps&{home:Home,update:(h:Home)=>void}){
- return <><p>Controleer het voorbeeld en pas aan wat je weet. Je kunt zonder postcode beginnen. Invoer blijft in deze browser.</p><Locator {...props}/>
- {groups.map(([group,fields],i)=><details key={group} open={i<2}><summary>{group}</summary><div className="fields">{fields.map(([key,label,options])=>{
- const value=home[key],change=(v:number|string|boolean)=>update({...home,[key]:v})
- const min=key==='outdoor'?-50:key==='load'?1:0,max=label.includes('%')?100:key==='outdoor'?50:label.includes('(uur)')?168:100000
- return <label key={key}>{typeof value==='boolean'?<><input type="checkbox" checked={value} onChange={e=>change(e.target.checked)}/>{label}</>:<>{label}{options?<select value={value} onChange={e=>change(e.target.value)}>{options.map(o=><option key={o}>{o}</option>)}</select>:<input type="number" step={['petWater','backup','water','bank','cash'].includes(key)?'any':1} min={min} max={max} defaultValue={value} onChange={e=>{const el=e.target;if(el.validity.valid)change(el.value===''?min:+el.value)}} onBlur={e=>e.target.value=String(home[key])}/>}</>}</label>
- })}</div></details>)}
- <button onClick={()=>{update(defaults);props.choose('');location.hash='home'}}>Herstel voorbeeld en wis locatie</button></>
+import { Cite } from "./sources";
+import { defaults, type Home } from "./engine";
+import { Locator, type LocationProps } from "./Local";
+const groups: [string, [keyof Home, string, string[]?][]][] = [
+  [
+    "Huishouden",
+    [
+      ["adults", "Volwassenen"],
+      ["kids", "Kinderen"],
+      ["pets", "Huisdieren"],
+      ["animal", "Soort dier", ["Hond", "Kat", "Anders"]],
+      ["petWater", "Liter per dier per dag"],
+      ["care", "Extra toegankelijkheid of stroomafhankelijke zorg nodig"],
+    ],
+  ],
+  [
+    "Voorraad",
+    [
+      ["water", "Flessenwater (liter)"],
+      ["food", "Houdbare maaltijdporties"],
+      ["cash", "Contant geld (€)"],
+      ["medicine", "Medicijnen (dagen)"],
+      ["vehicle", "Tank of voertuigaccu (%)"],
+      ["draw", "Gebruik flessenwater vanaf uur nul"],
+    ],
+  ],
+  [
+    "Woning en energie",
+    [
+      ["house", "Woningtype", ["Rijtjeshuis", "Appartement", "Vrijstaand"]],
+      ["insulation", "Isolatie", ["Matig", "Gemiddeld", "Goed"]],
+      [
+        "heat",
+        "Verwarming",
+        ["Cv-ketel", "Warmtepomp", "Elektrisch", "Stadswarmte"],
+      ],
+      ["cook", "Koken", ["Elektrisch", "Gas", "Geen"]],
+      ["solar", "Zonnepanelen"],
+      ["backup", "Bruikbare noodstroom thuisaccu (kWh)"],
+      ["load", "Aangesloten vermogen (W)"],
+      ["phone", "Telefoon (%)"],
+      ["bank", "Bruikbare powerbanks samen (Wh)"],
+      ["radio", "Radio op batterijen"],
+      ["torch", "Zaklamp"],
+      ["cells", "Reservebatterijen"],
+    ],
+  ],
+  [
+    "Scenarioaannames · 0 uur betekent geen verandering",
+    [
+      ["outdoor", "Buiten (°C)"],
+      ["restore", "Netherstel na (uur)"],
+      ["congestion", "Netwerkdruk na (uur)"],
+      ["pressure", "Drukverlies water na (uur)"],
+    ],
+  ],
+];
+export function Setup({
+  home,
+  update,
+  ...props
+}: LocationProps & { home: Home; update: (h: Home) => void }) {
+  return (
+    <>
+      <p>
+        Controleer het voorbeeld en pas aan wat je weet. Je kunt zonder postcode
+        beginnen. Invoer blijft in deze browser.
+      </p>
+      <Locator {...props} />
+      {groups.map(([group, fields], i) => (
+        <details key={group} open={i < 2}>
+          <summary>{group}</summary>
+          {group === "Voorraad" && (
+            <p>
+              Bekijk de officiële lijst voor de eerste 72 uur.{" "}
+              <Cite id="rijk" />
+            </p>
+          )}
+          <div className="fields">
+            {fields.map(([key, label, options]) => {
+              const value = home[key],
+                change = (v: number | string | boolean) =>
+                  update({ ...home, [key]: v });
+              const min = key === "outdoor" ? -50 : key === "load" ? 1 : 0,
+                max = label.includes("%")
+                  ? 100
+                  : key === "outdoor"
+                    ? 50
+                    : label.includes("(uur)")
+                      ? 168
+                      : 100000;
+              return (
+                <label key={key}>
+                  {typeof value === "boolean" ? (
+                    <>
+                      <input
+                        type="checkbox"
+                        checked={value}
+                        onChange={(e) => change(e.target.checked)}
+                      />
+                      {label}
+                    </>
+                  ) : (
+                    <>
+                      {label}
+                      {options ? (
+                        <select
+                          value={value}
+                          onChange={(e) => change(e.target.value)}
+                        >
+                          {options.map((o) => (
+                            <option key={o}>{o}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="number"
+                          step={
+                            [
+                              "petWater",
+                              "backup",
+                              "water",
+                              "bank",
+                              "cash",
+                            ].includes(key)
+                              ? "any"
+                              : 1
+                          }
+                          min={min}
+                          max={max}
+                          defaultValue={value}
+                          onChange={(e) => {
+                            const el = e.target;
+                            if (el.validity.valid)
+                              change(el.value === "" ? min : +el.value);
+                          }}
+                          onBlur={(e) => (e.target.value = String(home[key]))}
+                        />
+                      )}
+                    </>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+        </details>
+      ))}
+      <button
+        onClick={() => {
+          update(defaults);
+          props.choose("");
+          location.hash = "home";
+        }}
+      >
+        Herstel voorbeeld en wis locatie
+      </button>
+    </>
+  );
 }
