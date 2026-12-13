@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 3.0.0 · The Human Edition · 13 december 2026
+
+Nieuwe verhalende startpagina, eigen woordmerk en beeldreconstructies. De bewoner kiest het begin van de storing en kan naar herkenbare momenten springen. Nieuwe 72-uurscheck, controlelijst, boodschappenlijst, afdrukbaar noodplan, buurtgesprek, herstelhoofdstuk en persoonlijk A4-rapport. Extra opties voor gezinnen, zorg, appartementen en mensen zonder smartphone. Regionale radiofrequenties werken offline. Broncontrole, verbeterde postcodekeuze, aanvullende modeltests, mobiele acceptatiescenario’s en controles op de nieuwe Pages-bestanden.
+
 ## Nieuwe vormgeving · 12 december 2026
 
 De startpagina en de simulatie delen dezelfde fictieve straat bij avond, nacht en dag. De wijk heeft vier interactieve plekken, een uitklapbaar schema en een tijdlijn onder het beeld. Nieuwe hoofdstukillustraties, typografie en een direct bijgewerkt overzicht bij het invullen van je huishouden.

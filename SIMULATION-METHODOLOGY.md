@@ -1,10 +1,10 @@
-# Rekenmethode · versie 2
+# Rekenmethode · versie 3
 
 De wijk is een samengesteld voorbeeld. Niemand kan met de tijdlijn een plaatselijke storing voorspellen. De postcode kiest geen variant. Een gebruiker kan de aannames in Mijn huishouden aanpassen. De scenario's in src/engine.ts overschrijven een deel van de invoer. Kies Regionale uitval voor de eigen invoer zonder overschrijvingen.
 
 ## Tijd en gebeurtenissen
 
-De schuifregelaar toont hele uren. De motor berekent bij elke stap de gebeurtenissen opnieuw, sorteert ze en houdt alleen gebeurtenissen tot het gekozen uur. Een marker voor een gebeurtenis tussen hele uren springt naar het eerstvolgende hele uur. De weergave op uur nul toont kort de straat vóór de uitval. Het herstelmoment is onbekend tenzij de gebruiker of het scenario een uur kiest. Uur 72 is een leermoment dat geen voorziening automatisch herstelt.
+De schuifregelaar toont hele uren. De motor berekent bij elke stap de gebeurtenissen opnieuw, sorteert ze en houdt alleen gebeurtenissen tot het gekozen uur. Een marker voor een gebeurtenis tussen hele uren springt naar het eerstvolgende hele uur. De weergave op uur nul toont in de wijk de straat vóór de uitval tot de bezoeker start of de tijd bedient. De avond (18 uur), nacht (23 uur) en ochtend (8 uur) zijn navigatiepunten. Ze verschuiven mee met het beginuur en veroorzaken geen uitval. Het herstelmoment is onbekend tenzij de gebruiker of het scenario een uur kiest. Uur 72 is een leermoment dat geen voorziening automatisch herstelt.
 
 ## Water en eten
 
@@ -27,6 +27,12 @@ De koelkast en vriezer volgen zonder voeding de gemiddelde kamertemperatuur van 
 
 De bruikbare noodcapaciteit in kWh × 1000 gedeeld door het constante aangesloten vermogen in watt geeft de looptijd. Het model veronderstelt dat de last alle gemodelleerde huisfuncties dekt. Geen zonneopbrengst, omzettingsverlies of herladen. De telefoon gebruikt eerst de powerbank en daarna de eigen 15 Wh × beginpercentage / 100, standaard 0,5 W zolang de woning geen voeding heeft. De laadindicatie geeft een mogelijkheid aan.
 
-Netwerkdruk, mobiel bereik, gebouwpomp, toevoer en het fictieve zorggebouw hebben aparte scenario-instellingen. Nul betekent geen geplande verandering, behalve bij de zorgpost waar nul geen reserve betekent. Bij herstel vervallen nog niet begonnen netwerkeffecten en komt de vaste verbinding in het model terug. Een eerdere mobiele of wateronderbreking kan blijven bestaan. Kraanonderbreking is een zelfstandige aanname.
+Netwerkdruk, mobiel bereik, gebouwpomp, toevoer en het fictieve zorggebouw hebben aparte scenario-instellingen. Nul betekent geen geplande verandering, behalve bij de zorgpost waar nul geen reserve betekent. Bij herstel vervallen nog niet begonnen netwerkeffecten en werkt de vaste verbinding alleen bij voeding én een werkend extern netwerk. Zonder smartphone verbruikt het model geen telefoonenergie en meldt het geen lege telefoon. Een eerdere mobiele of wateronderbreking kan blijven bestaan. Kraanonderbreking is een zelfstandige aanname.
 
 De verbindingen in src/domains.ts markeren een mogelijke invloed bij een toestand, zonder automatische faalkans of operationele gegevens. De stand van de tank, het geld en de medicijnvoorraad zijn inventarisgegevens. De uitleg over afhankelijkheden en apparatuur berust op educatieve voorbeelden. Er worden geen medische of bereikbaarheidsvoorspellingen gedaan.
+
+## Persoonlijke check
+
+De persoonlijke check gebruikt de ingevoerde beginvoorraad. De aanbeveling voor mensen is 9 × (volwassenen + kinderen) liter. Een baby telt één keer als kind. Trek de voorraad eerst hiervan af en bereken apart het verschil met inbegrip van 3 × dieren × ingevoerde liters per dier per dag. Voor twee volwassenen en drie kinderen met 24 liter is het verschil 45 − 24 = 21 liter. Bij één dier met een zelf gekozen 1 liter per dag is het gezamenlijke tekort 24 liter. De contante richtlijn bedraagt dan 2 × € 70 + 3 × € 30 = € 230. Het is geen verplicht bedrag.
+
+Bij een berekend tekort blijft een product op de boodschappenlijst tot de hoeveelheid is aangepast. Een datum vóór de lokale kalenderdag vraagt controle. De datum zegt niets over de feitelijke bruikbaarheid van een product. Niet beoordeelde zaken blijven apart zichtbaar. Het model beoordeelt geen zorgbehoeften. De vergelijking gebruikt dezelfde woning en omgevingsaannames bij de twee voorraadvarianten. Andere scenariokeuzes kunnen ook de omgeving veranderen.
