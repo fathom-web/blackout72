@@ -27,6 +27,7 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
       ["cash", "Contant geld (€)"],
       ["medicine", "Medicijnen (dagen)"],
       ["vehicle", "Tank of voertuigaccu (%)"],
+      ["useWater", "Rekenverbruik voor drinken en koken (l/persoon/dag)"],
       ["draw", "Gebruik flessenwater vanaf uur nul"],
     ],
   ],
@@ -51,8 +52,13 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
       ["backup", "Bruikbare noodstroom thuisaccu (kWh)"],
       ["load", "Aangesloten vermogen (W)"],
       ["phone", "Telefoon (%)"],
+      [
+        "plugNow",
+        "Powerbank direct aansluiten bij verlies van huisvoeding (anders bij 20%)",
+      ],
       ["bank", "Bruikbare powerbanks samen (Wh)"],
       ["radio", "Radio op batterijen"],
+      ["radioHours", "Luistertijd met eigen batterijen (uur)"],
       ["torch", "Zaklamp"],
       ["cells", "Reservebatterijen"],
     ],
@@ -74,7 +80,7 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
       ["frozen", "Vriezer bij aanvang (°C)"],
       ["doors", "Deur open per dag (keer)"],
       ["appliance", "Isolatie koeling", ["Standaard", "Goed"]],
-      ["cookWater", "Van de 3 l voor koken (l/persoon/dag)"],
+      ["cookWater", "Deel van rekenverbruik voor koken (l/persoon/dag)"],
       ["hygiene", "Hygiëne (l/persoon/dag)"],
       ["otherWater", "Overig (l/persoon/dag)"],
       ["flushLitres", "Water per spoeling (l)"],
@@ -86,6 +92,10 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
     [
       ["outdoor", "Daggemiddelde buiten (°C)"],
       ["tapStop", "Geen kraanwater na (uur)"],
+      ["drip", "Alleen druppels na (uur)"],
+      ["tapBack", "Herstel kraan na (uur)"],
+      ["signalBack", "Herstel mobiel bereik na (uur)"],
+      ["pinBackup", "Voorbeeldwinkel heeft noodstroom voor pinnen"],
       ["tower", "Geen mobiel bereik na (uur)"],
       ["fixed", "Vaste verbinding buitenshuis blijft werken"],
       ["clinic", "Noodstroom voorbeeldzorgpost (uur, 0 = geen)"],
@@ -140,6 +150,7 @@ export function Setup({
                       outdoor: -50,
                       sunHours: 6,
                       phoneWatts: 0.1,
+                      useWater: 0.1,
                       load: 1,
                     } as Record<string, number>
                   )[key] ?? 0,
@@ -154,6 +165,7 @@ export function Setup({
                       swing: 15,
                       solarGain: 20,
                       phoneWatts: 10,
+                      useWater: 20,
                       cookWater: 3,
                       doors: 100,
                     } as Record<string, number>
@@ -197,6 +209,7 @@ export function Setup({
                           step={
                             [
                               "petWater",
+                              "useWater",
                               "phoneWatts",
                               "cookWater",
                               "hygiene",

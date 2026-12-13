@@ -11,6 +11,7 @@ export function Water({ s }: { s: State }) {
           ? "Je gebruikt de kraan en houdt de voorraad achter de hand."
           : "In dit voorbeeld gebruik je de voorraad vanaf uur " +
             s.drawStart +
+            (s.stopDraw < Infinity ? " tot uur " + s.stopDraw : "") +
             "."}{" "}
         Een stroomstoring hoeft de watertoevoer niet te onderbreken.
       </p>
@@ -47,7 +48,9 @@ export function Water({ s }: { s: State }) {
         {(s.daily / 24).toLocaleString("nl-NL", { maximumFractionDigits: 3 })} l
         per uur.{" "}
         {s.depletion === Infinity
-          ? "Geen voorraadverbruik."
+          ? s.drawStart === Infinity
+            ? "Geen voorraadverbruik."
+            : "De voorraad raakt in dit voorbeeld niet op."
           : "Voorraad op rond uur " + fmt(s.depletion) + "."}
       </p>
       <p>
@@ -61,7 +64,7 @@ export function Water({ s }: { s: State }) {
           <tr>
             <th>Vraag</th>
             <th>Liter per dag</th>
-            <th>Tot uur {s.hour}</th>
+            <th>Tot uur {fmt(s.hour)}</th>
           </tr>
         </thead>
         <tbody>
@@ -87,10 +90,16 @@ export function Water({ s }: { s: State }) {
       </table>
       <h3>Sanitair · {s.sanitation}</h3>
       <p>
-        De laatste drie rijen staan los van je drinkvoorraad. Bij minder druk
-        vult een stortbak mogelijk trager. Elektrische gebouwpompen kunnen
-        stoppen. Werking van de riolering en afvalinzameling blijft lokaal
-        onzeker. Volg hiervoor de gemeente.
+        De stortbak bevat in dit voorbeeld {fmt(s.reservoir)} liter.{" "}
+        {s.sanitation}. Een volle bak kan bij wegvallen van de aanvoer nog één
+        spoeling geven als de afvoer werkt. De afvoer blijft lokaal onzeker. De
+        laatste drie rijen staan los van je drinkvoorraad. Bij minder druk vult
+        een stortbak mogelijk trager. Elektrische gebouwpompen kunnen stoppen.
+        Werking van de riolering en afvalinzameling blijft lokaal onzeker. Volg
+        hiervoor de gemeente.
+      </p>
+      <p>
+        Bewaar ook zeep en wc-papier in je noodpakket. <Cite id="kit" />
       </p>
       <Cite id="rijk" />
     </section>
@@ -145,6 +154,9 @@ export function Food({ s }: { s: State }) {
         <Cite id="reserve" />
       </p>
       <p>
+        <p>
+          Bewaar ook zeep en wc-papier in je noodpakket. <Cite id="kit" />
+        </p>
         <Cite id="rijk" />
       </p>
     </section>

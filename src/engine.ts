@@ -1,3 +1,4 @@
+import { phoneEnergy } from "./energy";
 import { daylight, thermal } from "./environment";
 export const defaults = {
   adults: 2,
@@ -20,6 +21,13 @@ export const defaults = {
   load: 200,
   phone: 100,
   bank: 20,
+  plugNow: false,
+  radioHours: 36,
+  tapBack: 0,
+  signalBack: 0,
+  drip: 0,
+  pinBackup: false,
+  useWater: 3,
   torch: false,
   cells: false,
   radio: false,
@@ -68,6 +76,7 @@ export const scenarios = {
   "Vrijstaande woning": { house: "Vrijstaand" },
   "Voorbereid huishouden": {
     radio: true,
+    radioHours: 72,
     torch: true,
     cells: true,
     bank: 80,
@@ -87,7 +96,7 @@ export const scenarios = {
   },
   "Gedeeltelijk herstel": { restore: 36, congestion: 0 },
   "Langdurige uitval": { restore: 0, pressure: 72 },
-  "Kraan blijft werken": { draw: false, tapStop: 0, pressure: 0 },
+  "Kraan blijft werken": { draw: false, tapStop: 0, pressure: 0, drip: 0 },
   "Geen kraanwater": { draw: false, tapStop: 12 },
   "Mobiel blijft werken": { tower: 0, congestion: 0 },
   "Oudere woning": { insulation: "Matig" },
@@ -109,17 +118,119 @@ export function configure(base: Home, scenario: Scenario) {
 export const fmt = (n: number) =>
   n.toLocaleString("nl-NL", { maximumFractionDigits: 1 });
 const left = (n: number) => Math.max(0, n);
-export function simulate(base: Home, scenario: Scenario, hour: number) {
+export function simulate(
+  base: Home,
+  scenario: Scenario,
+  hour: number,
+  before = false,
+) {
+  if (before) hour = 0;
   const h = configure(base, scenario);
   const people = h.adults + h.kids,
-    daily = 3 * people + h.petWater * h.pets;
+    daily = h.useWater * people + h.petWater * h.pets;
   const runtime = (h.backup * 1000) / h.load;
   const drawStart = h.draw ? 0 : h.tapStop || Infinity;
-  const depletion = daily ? drawStart + (h.water * 24) / daily : Infinity;
+  const disruption = h.tapStop || h.drip || h.pressure || Infinity;
+  const tapBack = h.tapBack > disruption ? h.tapBack : Infinity;
+  const stopDraw = h.draw ? Infinity : tapBack;
+  const possibleEmpty = daily ? drawStart + (h.water * 24) / daily : Infinity;
+  const depletion = possibleEmpty <= stopDraw ? possibleEmpty : Infinity;
+  const foodEnd = people ? (h.food * 8) / people : Infinity;
+  const target = 3 * people + h.pets * h.petWater;
+  const grid = before || (!!h.restore && hour >= h.restore);
+  const power = grid || hour < runtime;
+
+  const mobileLoss =
+    h.tower && (!h.restore || h.tower < h.restore) ? h.tower : Infinity;
+  const mobileChange =
+    mobileLoss < Infinity
+      ? mobileLoss
+      : h.congestion && (!h.restore || h.congestion < h.restore)
+        ? h.congestion
+        : Infinity;
+  const signalBack = h.signalBack > mobileChange ? h.signalBack : Infinity;
+  const mobileRecovered = hour >= signalBack;
+  const network = hour < mobileLoss || mobileRecovered;
+  const mobile = !network
+    ? "Geen mobiel bereik"
+    : mobileRecovered
+      ? "Bereik hersteld"
+      : h.congestion &&
+          hour >= h.congestion &&
+          (!h.restore || h.congestion < h.restore)
+        ? "Mogelijk overbelast"
+        : "Bereik mogelijk";
+  const energy = phoneEnergy(h, hour, runtime, grid, before);
+  const radioOn = h.radio && hour < h.radioHours;
+  const radio = !h.radio
+    ? "Geen radio"
+    : !h.radioHours
+      ? "Geen batterijen"
+      : radioOn
+        ? "Ontvangst mogelijk"
+        : "Batterijen leeg";
+  const payment =
+    grid || h.pinBackup
+      ? network && mobile !== "Mogelijk overbelast"
+        ? "Pinnen mogelijk"
+        : !network
+          ? "Pin offline"
+          : "Pinnen onzeker"
+      : "Pin uit";
+  const stop = h.tapStop || Infinity;
+  const interrupted = hour >= stop && hour < tapBack;
+  const trickle = !!h.drip && hour >= h.drip && hour < tapBack;
+  const reduced =
+    !!h.pressure &&
+    hour >= h.pressure &&
+    (!h.restore || h.pressure < h.restore) &&
+    hour < tapBack;
+  const flow = interrupted
+    ? 0
+    : trickle
+      ? 1
+      : reduced || (h.buildingPump && !power)
+        ? 2
+        : 3;
+  const tap = [
+    "Geen toevoer",
+    "Druppels",
+    "Lagere druk mogelijk",
+    hour >= tapBack ? "Toevoer hersteld" : "Druk mogelijk normaal",
+  ][flow];
+  // A full cistern at interruption. Its next example flush uses the remaining water.
+  const interval = people && h.flushLitres ? 24 / (5 * people) : Infinity;
+  const lastFlush = stop + interval;
+  const remainingFlush = interrupted && hour < lastFlush && h.flushLitres > 0;
+  // An illustrative flush/refill cycle only when supply is normal.
+  const fraction =
+    ((hour - (hour >= tapBack ? tapBack : 0)) % interval) / interval;
+  const fill = flow === 3 ? Math.min(1, Math.abs(fraction - 0.5) * 5) : 1;
+  const reservoir = interrupted
+    ? remainingFlush
+      ? h.flushLitres
+      : 0
+    : h.flushLitres * fill;
+  const sanitation = !h.flushLitres
+    ? "Geen spoelvolume ingesteld"
+    : interrupted
+      ? remainingFlush
+        ? "Nog één spoeling mogelijk"
+        : "Geen hervulling"
+      : flow < 3
+        ? "Hervulling onzeker"
+        : "Hervulling mogelijk";
+  const firstNight =
+    h.start >= 12 + h.sunHours / 2 || h.start < 12 - h.sunHours / 2
+      ? 0
+      : Math.ceil(12 + h.sunHours / 2) - h.start;
+  const lowWater =
+    daily && h.water > 0 ? drawStart + (0.8 * h.water * 24) / daily : Infinity;
+
   const petDaily = h.pets * h.petWater;
   const demands = {
-    drink: people * (3 - h.cookWater),
-    cook: people * h.cookWater,
+    drink: people * (h.useWater - Math.min(h.useWater, h.cookWater)),
+    cook: people * Math.min(h.useWater, h.cookWater),
     pet: petDaily,
     hygiene: people * h.hygiene,
     flush: people * 5 * h.flushLitres,
@@ -131,17 +242,72 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
 
   const events = [
     {
-      at: h.tapStop || Infinity,
-      key: "tap",
-      text: "In deze variant stopt de toevoer van kraanwater. De voorraad wordt nu aangesproken.",
+      at: firstNight || Infinity,
+      key: "night",
+      text: "De eerste avond gaat over in de nacht. Weet iedereen de zaklamp te vinden?",
     },
     {
-      at: h.tower || Infinity,
+      at: 24,
+      key: "day2",
+      text: "Eén dag voorbij. Bekijk hoeveel eten je zonder stroom kunt klaarmaken.",
+    },
+    {
+      at: 48,
+      key: "day3",
+      text: "De derde dag begint. Welke buren kunnen hulp gebruiken?",
+    },
+    {
+      at: energy.startBank,
+      key: "plug",
+      text: "In dit voorbeeld sluit je de powerbank aan. Die levert nu energie aan de telefoon.",
+    },
+    {
+      at: energy.lowPhone,
+      key: "lowPhone",
+      text: "De telefoon heeft nog hooguit 20% lading. Leg de contactafspraken op papier klaar.",
+    },
+    {
+      at: lowWater <= stopDraw ? lowWater : Infinity,
+      key: "lowWater",
+      text: "Vier vijfde van je flessenwater is gebruikt. Controleer of er water uit de kraan komt.",
+    },
+    {
+      at: h.drip && h.drip < Math.min(stop, tapBack) ? h.drip : Infinity,
+      key: "drip",
+      text: "Er komen in dit voorbeeld nog druppels uit de kraan. Hervulling van de stortbak is onzeker.",
+    },
+    {
+      at: lastFlush < tapBack ? lastFlush : Infinity,
+      key: "cistern",
+      text: "Het spoelreservoir is nu leeg. Zonder aanvoer vult het niet vanzelf bij.",
+    },
+    {
+      at: tapBack,
+      key: "tapBack",
+      text: "De toevoer is in dit voorbeeld hervat. Volg de aanwijzingen van het drinkwaterbedrijf.",
+    },
+    {
+      at: signalBack,
+      key: "signalBack",
+      text: "In dit voorbeeld is er weer mobiel bereik. Controleer ook de telefoonaccu.",
+    },
+    {
+      at: h.radio && h.radioHours ? h.radioHours : Infinity,
+      key: "radio",
+      text: "De ingevoerde luistertijd is op. Spreek af wie nieuws kan delen.",
+    },
+    {
+      at: h.tapStop || Infinity,
+      key: "tap",
+      text: "In deze variant stopt de toevoer van kraanwater. De stortbak vult niet meer vanzelf bij.",
+    },
+    {
+      at: mobileLoss,
       key: "signal",
       text: "Mobiel bereik valt in dit voorbeeld weg. Plaatselijke continuïteit blijft onbekend.",
     },
     {
-      at: h.clinic,
+      at: h.clinic || Infinity,
       key: "clinic",
       text: "De aangenomen noodvoeding van het voorbeeldgebouw is uitgeput. Zorg kan anders georganiseerd zijn.",
     },
@@ -161,27 +327,30 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
       text: "Netspanning valt weg. De oorzaak en werkelijke duur zijn onbekend.",
     },
     {
-      at: runtime,
+      at: runtime || Infinity,
       key: "dark",
       text: "Geen noodstroom meer voor aangesloten apparaten. De duur hangt af van acculading en belasting.",
     },
     {
-      at: h.congestion || Infinity,
+      at: h.congestion && h.congestion < mobileLoss ? h.congestion : Infinity,
       key: "busy",
       text: "Mobiel verkeer onder druk door extra gebruik in dit scenario. Lokale dekking en noodvoeding verschillen.",
     },
     {
-      at: h.pressure || Infinity,
+      at:
+        h.pressure && h.pressure < Math.min(stop, tapBack, h.drip || Infinity)
+          ? h.pressure
+          : Infinity,
       key: "low",
       text: "Minder druk door veronderstelde pompuitval. De watervoorziening kan ook intact blijven.",
     },
     {
-      at: runtime + h.bank / h.phoneWatts,
+      at: energy.endBank,
       key: "bank",
       text: "Geen powerbankreserve. Je resterende gebruiksduur hangt af van de telefoonaccu en het verbruik.",
     },
     {
-      at: runtime + (h.bank + h.phone * 0.15) / h.phoneWatts,
+      at: energy.emptyPhone,
       key: "phone",
       text: "Telefoon leeg bij constant verbruik. Stand-bygebruik kan dit moment verschuiven.",
     },
@@ -191,7 +360,7 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
       text: "Flessenwater op bij gelijkmatig gebruik. Kraanwater kan nog beschikbaar zijn.",
     },
     {
-      at: people ? (h.food * 8) / people : Infinity,
+      at: foodEnd,
       key: "hungry",
       text: "Voorraad porties op bij drie per dag per persoon. Werkelijke eetpatronen verschillen.",
     },
@@ -203,32 +372,22 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
   ]
     .filter(
       (e) =>
+        !before &&
         e.at <= hour &&
         !(h.noMobile && ["bank", "phone"].includes(e.key)) &&
         (!(h.restore && e.at >= h.restore) ||
-          ![
-            "dark",
-            "busy",
-            "low",
-            "bank",
-            "phone",
-            "signal",
-            "clinic",
-          ].includes(e.key)),
+          !["dark", "busy", "low", "night", "signal", "clinic"].includes(
+            e.key,
+          )),
     )
     .sort((a, b) => a.at - b.at);
-  const has = (key: string) => events.some((e) => e.key === key);
-  const grid = has("grid"),
-    power = grid || !has("dark");
-  const elapsed = left(Math.min(hour, h.restore || Infinity) - runtime);
-  const used = h.noMobile ? 0 : elapsed * h.phoneWatts;
-  const bank = left(h.bank - used);
-  const phone = left(h.phone - (left(used - h.bank) * 100) / 15);
-  const water = left(h.water - (left(hour - drawStart) * daily) / 24),
+  const water = left(
+      h.water - (left(Math.min(hour, stopDraw) - drawStart) * daily) / 24,
+    ),
     food = left(h.food - (people * hour) / 8);
   const need: Record<number, number> = {
-    3: left(daily * 3 - h.water),
-    7: left(daily * 7 - h.water),
+    3: left(target * 3 - h.water),
+    7: left(target * 7 - h.water),
   };
   return {
     h,
@@ -246,34 +405,33 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
     need,
     water,
     food,
-    bank,
-    phone,
+    ...energy,
+    before,
+    target,
+    foodEnd,
+    radio,
+    radioOn,
+    payment,
+    flow,
+    tap,
+    network,
+    mobile,
+    remainingFlush,
+    reservoir,
+    sanitation,
+    stopDraw,
     ...env,
     ...climate,
+    heating: power && climate.room <= h.inside && env.outside < h.inside,
     demands,
     drawStart,
     petRemaining: left(h.petFood - (h.pets * hour) / 12),
-    fixedOnline: power && h.fixed,
+    fixedOnline: before || (power && h.fixed),
     clinic: grid || hour < h.clinic,
-    network: !has("signal"),
-    sanitation:
-      has("tap") || (!power && h.buildingPump)
-        ? "Spoelen onzeker"
-        : "Afvoer lokaal onbekend",
     battery: left(
       h.backup - (Math.min(hour, h.restore || Infinity) * h.load) / 1000,
     ),
     flush: (demands.flush * hour) / 24,
-    mobile: has("signal")
-      ? "Geen mobiel bereik"
-      : has("busy")
-        ? "Mogelijk overbelast"
-        : "Bereik mogelijk",
-    tap: has("tap")
-      ? "Geen toevoer"
-      : has("low") || (h.buildingPump && !power)
-        ? "Lagere druk mogelijk"
-        : "Druk mogelijk normaal",
   };
 }
 export type State = ReturnType<typeof simulate>;

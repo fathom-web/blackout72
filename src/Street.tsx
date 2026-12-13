@@ -185,7 +185,7 @@ export function Street({
     if (clock < 12)
       return "De ochtend begint zonder stroom. Wat kun je als ontbijt klaarmaken zonder waterkoker of elektrisch fornuis?";
     if (clock >= 18)
-      return h.radio
+      return s.radioOn
         ? "De avond valt. Je hebt een radio. Wie luistert mee naar het nieuws uit de regio?"
         : "De avond valt. Waar hoor je nieuws als je niet meer kunt bellen? Spreek af bij wie je radio kunt luisteren.";
     return h.plan
@@ -196,7 +196,7 @@ export function Street({
     ["In huis", inside()],
     [
       "Op straat",
-      s.grid
+      !before && s.grid
         ? "Er is weer stroom. Of de tram alweer rijdt, weten we nog niet."
         : grid
           ? "De tram kan rijden en de verkeerslichten werken."
@@ -234,8 +234,7 @@ export function Street({
           </div>
           <div className="skytime">
             <Weather size={19} />
-            {String(clock).padStart(2, "0")}:00 · {h.weather} · {fmt(s.outside)}{" "}
-            °C
+            {s.timeText} · {h.weather} · {fmt(s.outside)} °C
           </div>
           <div aria-live="polite">
             <h2>{views[focus][0]}</h2>
@@ -281,7 +280,7 @@ export function Street({
           <svg
             viewBox="0 0 1200 460"
             role="img"
-            aria-label={`Nederlandse woonwijk om ${clock} uur. ${views.map((v) => v[1]).join(" ")}`}
+            aria-label={`Nederlandse woonwijk om ${s.timeText} uur. ${views.map((v) => v[1]).join(" ")}`}
           >
             <defs>
               <linearGradient id="sky" x2="0" y2="1">

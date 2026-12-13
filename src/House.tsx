@@ -50,16 +50,12 @@ export function Phone({ s }: { s: State }) {
     <div className="phoneRow">
       <div className="phone">
         <b>
-          {String(s.clock).padStart(2, "0")}:00 · {fmt(s.phone)}%
+          {s.timeText} · {s.percent}%
         </b>
         <meter min={0} max={100} value={s.phone} aria-label="Telefoonaccu" />
         <strong>{s.phone > 0 ? s.mobile : "Telefoon leeg"}</strong>
         <small>
-          {s.power
-            ? "Laden mogelijk"
-            : s.bank > 0
-              ? fmt(s.bank) + " Wh reserve"
-              : "Geen laadbron"}
+          {s.supply} {s.charging ? " · laadt" : ""}
         </small>
         {[
           "Wifi · " + (s.power ? "aan" : "uit"),
@@ -86,11 +82,28 @@ export function Phone({ s }: { s: State }) {
               s.fixedOnline ? "Verbinding mogelijk" : "Geen vaste toegang",
               s.phone ? s.mobile : "Toestel uit",
               s.phone ? s.mobile : "Toestel uit",
-              s.h.radio ? "Radio aanwezig" : "Geen radio opgegeven",
+              s.radio,
             ][mode]
           }
         </b>
         <p>{notes[mode]}</p>
+        <p>
+          {s.supply} · {s.percent}% · {fmt(s.h.phoneWatts)} W.{" "}
+          {s.bankLinked
+            ? s.charging
+              ? "De powerbank voedt de telefoon en laadt de accu op."
+              : "De powerbank houdt de telefoon vol."
+            : s.power
+              ? "De huisvoeding neemt het verbruik over."
+              : s.bank > 0
+                ? "Bij 20% gaat de powerbank aan."
+                : "Geen powerbankreserve."}
+        </p>
+        <p>
+          Powerbank · {fmt(s.bank)} van {fmt(s.h.bank)} Wh.{" "}
+          {isFinite(s.endBank) ? "Leeg rond uur " + fmt(s.endBank) + "." : ""}{" "}
+          <a href="#kennisbank">Zo rekenen we met energie</a>
+        </p>
         <Cite id={mode === 3 ? "radio" : "telecom"} />
       </div>
     </div>
@@ -136,7 +149,7 @@ export function House({ s }: { s: State }) {
       3,
       Toilet,
       fmt(s.flush) + " l spoelvraag · " + s.sanitation,
-      (!h.buildingPump || power) && s.tap !== "Geen toevoer",
+      s.reservoir > 0,
     ],
     [
       "Thermostaat",
@@ -155,7 +168,7 @@ export function House({ s }: { s: State }) {
       Smartphone,
       h.noMobile
         ? "Geen smartphone"
-        : fmt(s.phone) + "% van aanvankelijk " + h.phone + "%",
+        : s.percent + "% van aanvankelijk " + h.phone + "%",
       s.phone > 0,
     ],
     [
@@ -180,15 +193,7 @@ export function House({ s }: { s: State }) {
       fmt(s.food) + " van " + h.food + " porties",
       s.food > 0,
     ],
-    [
-      "Radio",
-      87,
-      81,
-      8,
-      Radio,
-      h.radio ? "Batterijradio aanwezig" : "Geen batterijradio",
-      h.radio,
-    ],
+    ["Radio", 87, 81, 8, Radio, s.radio, s.radioOn],
     [
       "Thuisaccu",
       57,

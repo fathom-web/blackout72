@@ -2,6 +2,72 @@ import { fmt, type State } from "./engine";
 import { Cite, type sources } from "./sources";
 type Note = [string, string, string, keyof typeof sources];
 const notes: Record<string, Note> = {
+  night: [
+    "De eerste nacht",
+    "De lampen werken alleen met een geschikte stroombron.",
+    "Leg een zaklamp op een vaste plek.",
+    "kit",
+  ],
+  day2: [
+    "De tweede dag",
+    "Hoeveel eten overblijft hangt af van je voorraad en gebruik.",
+    "Kies ook eten dat je koud kunt eten.",
+    "reserve",
+  ],
+  day3: [
+    "De derde dag",
+    "Een eigen voorraad kan opraken. Buren kunnen elkaar helpen.",
+    "Spreek af wie bij wie aanbelt.",
+    "talk",
+  ],
+  plug: [
+    "De powerbank neemt het over",
+    "Het aansluitmoment hangt af van de instelling en je beginlading.",
+    "Laad de powerbank vooraf op.",
+    "kit",
+  ],
+  lowPhone: [
+    "Weinig telefoonlading",
+    "Het verbruik kan hoger of lager zijn dan in het model.",
+    "Spreek een plek en tijd af.",
+    "plan",
+  ],
+  lowWater: [
+    "Nog een vijfde van de flessen over",
+    "De kraan kan nog werken. De voorraad hangt af van je gekozen gebruik.",
+    "Controleer je drinkvoorraad.",
+    "drink",
+  ],
+  drip: [
+    "Een druppelende kraan",
+    "De waterdruk verschilt per woning en gebouw.",
+    "Volg je drinkwaterbedrijf.",
+    "drink",
+  ],
+  cistern: [
+    "Stortbak leeg",
+    "We rekenen met één volle stortbak bij het wegvallen van water. De afvoer is apart.",
+    "Leg spullen voor hygiëne klaar.",
+    "kit",
+  ],
+  tapBack: [
+    "Water uit de kraan",
+    "Het hersteluur is een keuze. Waterkwaliteit is niet gemodelleerd.",
+    "Volg het advies van je leverancier.",
+    "drink",
+  ],
+  signalBack: [
+    "Mobiel bereik hersteld",
+    "Het hersteluur is een keuze. Een lege telefoon werkt nog steeds niet.",
+    "Houd een alternatief achter de hand.",
+    "telecom",
+  ],
+  radio: [
+    "Luistertijd op",
+    "Je kiest hoeveel uur aan batterijen er is. Werkelijk verbruik verschilt.",
+    "Regel reservebatterijen of luister samen.",
+    "radio",
+  ],
   out: [
     "De wijk verliest netstroom",
     "Apparaten halen hun energie uit het net. Alleen geschikte noodvoeding kan ze overnemen.",
@@ -106,7 +172,17 @@ export function Events({
             </summary>
             <p>
               <b>
-                {["phone", "bank", "hungry", "empty", "pet"].includes(e.key)
+                {[
+                  "cistern",
+                  "lowPhone",
+                  "lowWater",
+                  "plug",
+                  "phone",
+                  "bank",
+                  "hungry",
+                  "empty",
+                  "pet",
+                ].includes(e.key)
                   ? "Schatting"
                   : "Scenario"}
               </b>{" "}

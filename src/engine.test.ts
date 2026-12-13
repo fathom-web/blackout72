@@ -19,7 +19,7 @@ test("battery, transfer and recovery boundaries", () => {
   expect(run(4, { backup: 1 }).power).toBe(true);
   expect(run(5, { backup: 1 }).power).toBe(false);
   expect(run(10, { backup: 1, restore: 10 }).grid).toBe(true);
-  expect(run(20).bank).toBe(10);
+  expect(run(20, { plugNow: true }).bank).toBe(10);
   expect(run(55).phone).toBe(50);
   expect(run(168).phone).toBe(0);
 });

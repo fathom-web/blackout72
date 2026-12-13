@@ -218,11 +218,12 @@ export function Knowledge() {
       </p>
       <h2>Zo werkt het model</h2>
       <p>
-        Een uur is een rekenstap. De uitval begint op uur nul. Elke stap
-        verwerkt alle gebeurtenissen tot dat tijdstip opnieuw. Terugspoelen
-        geeft dus dezelfde uitkomst. Een scenario overschrijft alleen de
-        genoemde instellingen. Tijden voor drukverlies, herstel en netwerkdruk
-        zijn voorbeelden zonder kansschatting of voorspellende waarde.
+        De uitval begint op uur nul. Bij normaal afspelen duurt een dag 30
+        seconden. De klok kan ook delen van een uur tonen. Elke stap verwerkt
+        alle gebeurtenissen tot dat tijdstip opnieuw. Terugspoelen geeft dus
+        dezelfde uitkomst. Een scenario overschrijft alleen de genoemde
+        instellingen. Tijden voor drukverlies, herstel en netwerkdruk zijn
+        voorbeelden zonder kansschatting of voorspellende waarde.
       </p>
       <h3>Water en eten</h3>
       <p>
@@ -235,17 +236,30 @@ export function Knowledge() {
         reserve intact tot de ingestelde onderbreking. Minder druk betekent nog
         geen onderbreking. Spoelen (vijf keer zes liter), hygiëne (drie liter)
         en overig (één liter) zijn aparte rekenvoorbeelden per persoon per dag.
-        Voor elk dier rekenen we twee porties per dag. Geen aankopen of
-        bijvullen.
+        Bij normale aanvoer tonen we vijf spoelingen per persoon per dag. Bij
+        uitval van de toevoer nemen we een volle stortbak aan. Die kan nog één
+        keer spoelen als de afvoer werkt. Als je eerst de kraan gebruikt, stopt
+        het gebruik van flessen bij het gekozen waterherstel. Je kunt het
+        rekenverbruik aanpassen. Het voorraadadvies blijft gelijk. Voor elk dier
+        rekenen we twee porties per dag. Geen aankopen of bijvullen.
       </p>
       <h3>Energie en verbinding</h3>
       <p>
         Alleen bruikbare noodstroom telt. Deel wattuur door het constante
         vermogen in watt. Zonnepanelen tellen niet mee omdat eilandbedrijf niet
-        is bevestigd. Bij uitval van de huisvoeding gebruiken we eerst de
-        powerbank en daarna de telefoon (15 Wh, verbruik 0,5 W). Geen
-        laadverlies of herladen. Een werkende router garandeert geen internet.
-        4G, 5G en bellen hangen af van plaatselijke omstandigheden.
+        is bevestigd. Bij uitval van de huisvoeding verbruikt de telefoon
+        standaard 0,5 W uit zijn eigen accu van 15 Wh. Bij 20% sluit je in dit
+        voorbeeld de powerbank aan. Je kunt ook direct aansluiten. De powerbank
+        levert het verbruik en laadt met 2 W extra tot de telefoon vol is.
+        Daarna houdt hij de accu vol tot de reserve op is. We rekenen met
+        bruikbare energie. De thuisaccu neemt het verbruik over zolang hij de
+        woning voedt. Bij netherstel laadt de telefoon weer met 2 W. Dit zijn
+        rekenvoorbeelden. Een werkende router garandeert geen internet. 4G, 5G
+        en bellen hangen af van plaatselijke omstandigheden. Herstel van water
+        en mobiel bereik kun je apart kiezen na de bijbehorende verstoring. De
+        voorbeeldwinkel heeft voor pinnen stroom en mobiel bereik nodig. De
+        radio gebruikt de ingestelde luistertijd vanaf uur nul. Ontvangst blijft
+        onzeker.
       </p>
       <h3>Temperatuur</h3>
       <p>

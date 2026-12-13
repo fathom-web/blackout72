@@ -39,12 +39,12 @@ export function services(s: State) {
     ],
     [
       "Betalen",
-      "€ " + fmt(h.cash) + " contant",
+      s.payment + " · € " + fmt(h.cash) + " contant",
       "Pinnen en geldautomaten kunnen door stroom- of verbindingsverlies uitvallen. Contant geld helpt als winkels open zijn. Uitgaven zijn niet meegerekend.",
     ],
     [
       "Informatie",
-      h.radio ? "Radio aanwezig" : "Geen noodradio",
+      s.radio,
       "NL-Alert kan je missen zonder werkend toestel of verbinding. Stem je batterijradio vooraf af en kijk bij je gemeente of veiligheidsregio.",
     ],
     [
@@ -62,7 +62,7 @@ export function services(s: State) {
       "Telefoon",
       h.noMobile
         ? "Geen toestel"
-        : fmt(phone) + "% · " + fmt(bank) + " Wh reserve",
+        : s.percent + "% · " + fmt(bank) + " Wh reserve",
       h.noMobile
         ? "Leg een papieren lijst met contactafspraken klaar."
         : "Gebruik bepaalt de accuduur. Laad vooraf een powerbank op.",
@@ -75,7 +75,7 @@ export function cascade(s: State) {
   const supply = s.water === 0 || s.food === 0,
     limited = !s.network || s.mobile.includes("overbelast"),
     road = !s.grid;
-  const water = s.tap !== "Druk mogelijk normaal";
+  const water = s.flow < 3;
   const nodes = [
     ...services(s).slice(0, 9),
     [

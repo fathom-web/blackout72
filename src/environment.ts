@@ -11,7 +11,10 @@ export function daylight(h: Home, hour: number) {
   const radiation =
     sun * ({ Helder: 1, Bewolkt: 0.45, Regen: 0.2 }[h.weather] ?? 1);
   const outside = h.outdoor + h.swing * Math.cos(((clock - 15) * Math.PI) / 12);
-  return { clock, rise, phase, sun, light, radiation, outside };
+  const timeText = [Math.floor(clock), Math.floor(clock * 60) % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+  return { clock, timeText, rise, phase, sun, light, radiation, outside };
 }
 export function thermal(h: Home, hour: number, runtime: number) {
   const tau =
