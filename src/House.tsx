@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { fmt, type State } from "./engine";
 import { services } from "./domains";
+import { Warmth } from "./Story";
 import { Cite } from "./sources";
 export function Phone({ s }: { s: State }) {
   const [mode, choose] = useState(0);
@@ -34,6 +35,17 @@ export function Phone({ s }: { s: State }) {
     "Bellen en sms gebruiken het mobiele netwerk. Een verzonden bericht komt mogelijk later aan. Spreek vooraf een ontmoetingsplek af.",
     "NL-Alert kan je missen als het toestel uitstaat of geen bereik heeft. Stem een batterijradio vooraf af op de regionale omroep.",
   ];
+  if (s.h.noMobile)
+    return (
+      <section>
+        <h2>Zonder smartphone</h2>
+        <p>
+          Stem een radio op batterijen af op de regionale omroep. Spreek met een
+          buur af hoe je nieuws hoort. <Cite id="radio" />
+        </p>
+        <a href="#plan">Schrijf je contactafspraken op</a>
+      </section>
+    );
   return (
     <div className="phoneRow">
       <div className="phone">
@@ -124,7 +136,7 @@ export function House({ s }: { s: State }) {
       3,
       Toilet,
       fmt(s.flush) + " l spoelvraag · " + s.sanitation,
-      !h.buildingPump && s.tap !== "Geen toevoer",
+      (!h.buildingPump || power) && s.tap !== "Geen toevoer",
     ],
     [
       "Thermostaat",
@@ -141,7 +153,9 @@ export function House({ s }: { s: State }) {
       53,
       11,
       Smartphone,
-      fmt(s.phone) + "% van aanvankelijk " + h.phone + "%",
+      h.noMobile
+        ? "Geen smartphone"
+        : fmt(s.phone) + "% van aanvankelijk " + h.phone + "%",
       s.phone > 0,
     ],
     [
@@ -190,7 +204,9 @@ export function House({ s }: { s: State }) {
       14,
       0,
       SolarPanel,
-      h.solar ? "Geen eilandbedrijf aangenomen" : "Geen panelen opgegeven",
+      h.solar
+        ? "Geen noodstroom uit panelen in dit voorbeeld"
+        : "Geen panelen opgegeven",
       h.solar && s.grid,
     ],
     [
@@ -289,7 +305,9 @@ export function House({ s }: { s: State }) {
     2: "De inhoud en het openen van de deur beïnvloeden de opwarming.",
     3: "De leiding kan ook bij stroomuitval onder druk blijven.",
     4: "Spoelen vraagt apart water. Een gebouwpomp kan uitvallen.",
-    6: "Zonder laadbron wordt de resterende lading bepalend.",
+    6: h.noMobile
+      ? "Maak afspraken die ook zonder telefoon werken."
+      : "Zonder laadbron wordt de resterende lading bepalend.",
     7: "Een modem op noodstroom helpt alleen bij een werkende vaste verbinding.",
     8: "Houdbare porties kunnen bruikbaar blijven zonder koeling.",
     9: "De werkelijke luistertijd hangt af van batterijen en gebruik.",
@@ -384,13 +402,17 @@ export function House({ s }: { s: State }) {
               <p>{services(s)[index][2]}</p>
               <Cite
                 id={
-                  index === 8
-                    ? "radio"
-                    : index === 2 || index === 3
-                      ? "drink"
-                      : index === 5 || index === 11
-                        ? "kit"
-                        : "power"
+                  index === 6
+                    ? "help"
+                    : index === 10 || index === 11
+                      ? "telecom"
+                      : index === 8
+                        ? "radio"
+                        : index === 2 || index === 3
+                          ? "drink"
+                          : index === 5
+                            ? "kit"
+                            : "power"
                 }
               />
             </>
@@ -402,6 +424,50 @@ export function House({ s }: { s: State }) {
         </div>
       </div>
       {id === 6 && <Phone s={s} />}
+      {[5, 14, 16].includes(id) && <Warmth s={s} />}
+      {id === 11 && (
+        <p>
+          Ook bij zon rekenen we geen stroom van je panelen. Vraag de
+          installateur of je systeem los van het net mag en kan werken.{" "}
+          <Cite id="solar" />
+        </p>
+      )}
+      {id === 18 && (
+        <p>
+          Vraag de apotheek wat nodig is als de koeling stopt.{" "}
+          <Cite id="help" />
+        </p>
+      )}
+      <details>
+        <summary>Andere apparaten, toegang en hulp</summary>
+        <p>
+          In deze voorbeeldwoning{" "}
+          {power ? "is stroom mogelijk" : "is er geen netstroom"}. Wat je eigen
+          apparaat doet, hangt af van de installatie en een eventuele accu.
+        </p>
+        <p>
+          <b>Licht, laptop, deurbel en alarm.</b> Verlichting of een deurbel op
+          netstroom kan uitvallen. Een laptop of alarm met eigen accu kan nog
+          werken. Controleer vooraf de handleiding. Leg een zaklamp klaar.{" "}
+          <Cite id="kit" />
+        </p>
+        <p>
+          <b>Boiler, cv en warmtepomp.</b> Een elektrische boiler warmt zonder
+          stroom niet bij. Ook een cv-ketel op gas kan stroom nodig hebben voor
+          de bediening en pomp. Een warmtepomp vraagt stroom.{" "}
+          <Cite id="power" />
+        </p>
+        <p>
+          <b>Lift en garagedeur.</b> Elektrische bediening kan stoppen. Vraag
+          vooraf aan de beheerder hoe je veilig naar buiten kunt.{" "}
+          <Cite id="plan" />
+        </p>
+        <p>
+          <b>Medische hulpmiddelen.</b> Reken niet op een gewone powerbank.
+          Vraag je leverancier en zorgverlener om een passend plan voor
+          stroomuitval. <Cite id="help" />
+        </p>
+      </details>
     </section>
   );
 }

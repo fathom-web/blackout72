@@ -24,11 +24,15 @@ for (let attempt = 1; attempt <= 10; attempt++) {
     await Promise.all(
       [
         "woning.webp",
-        "gracht.webp",
+        "raam.webp",
+        "donker.webp",
+        "delen.jpg",
         "avond.webp",
         "nacht.webp",
         "dag.webp",
-        "momenten.webp",
+        "foto-0.webp",
+        "foto-1.webp",
+        "foto-2.webp",
         "sw.js",
         "app.webmanifest",
       ].map(get),

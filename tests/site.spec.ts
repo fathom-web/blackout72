@@ -5,7 +5,8 @@ test("configuratie, toetsenbord, rapport en offline herladen", async ({
   context,
 }) => {
   await page.goto("/");
-  await page.getByText("Start de simulatie").click();
+  await page.getByText("Ervaar de eerste 72 uur").click();
+  await page.getByText("Pas je huishouden en begintijd aan").click();
   await page.getByLabel("Flessenwater (liter)").fill("27");
   await page.getByText("Naar de tijdlijn").click();
   await page.getByRole("slider").press("End");
@@ -41,6 +42,12 @@ for (const width of [360, 768, 1440])
     for (const route of [
       "home",
       "instellen",
+      "voorbereiding",
+      "pakket",
+      "plan",
+      "samen",
+      "herstel",
+      "huis",
       "simulatie",
       "rapport",
       "omgeving",
@@ -52,7 +59,7 @@ for (const width of [360, 768, 1440])
         await page.evaluate(() => document.documentElement.scrollWidth),
         route,
       ).toBeLessThanOrEqual(width);
-      if (width === 1440) {
+      if (width !== 768) {
         const { violations } = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
           .analyze();
@@ -84,6 +91,7 @@ test("mobiele tijdlijn, uitval, gebeurtenis en object", async ({ page }) => {
   await page.goto("/#simulatie");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  await click("Start de stroomuitval");
   await expect(page.getByText("Net uit", { exact: true })).toBeVisible({
     timeout: 8000,
   });
@@ -168,7 +176,7 @@ test("lichtschakelaar, wijklocaties en uitklapbaar schema", async ({
   const light = page.getByRole("switch", { name: "Stroom in de straat" });
   await light.click();
   await expect(light).not.toBeChecked();
-  await page.getByRole("link", { name: "Simulatie", exact: true }).click();
+  await page.getByRole("link", { name: "Ervaar", exact: true }).click();
   await page.getByRole("button", { name: "In de winkel" }).click();
   await expect(
     page.getByRole("heading", { name: "In de winkel" }),
@@ -183,4 +191,127 @@ test("lichtschakelaar, wijklocaties en uitklapbaar schema", async ({
   await expect(
     page.getByRole("img", { name: /Nederlandse woonwijk/ }),
   ).toBeHidden();
+});
+
+test("gezin · vijf personen, dier, plan en boodschappen ook offline op telefoon", async ({
+  page,
+  context,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByText("Ervaar de eerste 72 uur").click();
+  await page.getByText("Start de stroomuitval").click();
+  await page.getByLabel("Ga naar een moment").selectOption("24");
+  await expect(page.getByRole("slider")).toHaveValue("24");
+  await page.getByRole("button", { name: "Woning", exact: true }).click();
+  await page.getByLabel("Koelkast", { exact: true }).click();
+  await page.getByText("Doe de 72-uurscheck").click();
+  await page.getByLabel("Kinderen (ook baby’s)").fill("3");
+  await page.getByLabel("Huisdieren", { exact: true }).fill("1");
+  await page.getByLabel("Flessenwater (liter)").fill("24");
+  await page.getByLabel("Liter per dier per dag").fill("1");
+  await expect(page.locator(".results")).toContainText("45 liter water");
+  await expect(page.locator(".results")).toContainText(
+    "Nog 21 liter voor mensen",
+  );
+  await expect(page.locator(".results")).toContainText(
+    "nog 24 liter aanvullen",
+  );
+  await expect(page.locator(".results")).toContainText("€ 230");
+  await page.getByText("Naar mijn noodpakket").click();
+  await page.getByLabel("Eigen product").fill("Extra bril");
+  await page.getByRole("button", { name: "Toevoegen" }).click();
+  await expect(page.locator(".shopping")).toContainText("Extra bril");
+  await page.getByText("Maak een noodplan", { exact: true }).click();
+  await page.getByLabel(/Waar ontmoeten/).fill("Bij de rode brug");
+  await page.getByText("Bespreek het met je buren").click();
+  await page.getByLabel(/Wie deelt nieuws/).fill("Samen radio luisteren");
+  await page.getByRole("link", { name: "Bekijk mijn rapport" }).click();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("main")).toContainText("Bij de rode brug");
+  await expect(page.locator("main")).toContainText("Samen radio luisteren");
+  await expect(page.locator(".shopping")).toContainText("Extra bril");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("header")).toBeHidden();
+  await expect(page.getByText("Bij de rode brug")).toBeVisible();
+  await page.pdf({
+    path: info.outputPath("gezin.pdf"),
+    format: "A4",
+    preferCSSPageSize: true,
+  });
+  await page.emulateMedia({ media: "screen" });
+  await page.goto("/#plan");
+  await expect(page.getByLabel(/Waar ontmoeten/)).toHaveValue(
+    "Bij de rode brug",
+  );
+  await page.goto("/?bron=deel#omgeving");
+  await page.getByLabel("Of kies je gemeente").selectOption("0363");
+  await expect(page.getByText(/Amsterdam 88,9/)).toBeVisible();
+  await expect(page.getByText(/Veiligheidsregio Amsterdam/)).toBeVisible();
+});
+test("alleenwonende oudere · lift en afspraken zonder smartphone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/#voorbereiding");
+  await page.getByLabel("Volwassenen").fill("1");
+  await page.getByLabel("Verdieping").fill("5");
+  await page.getByLabel("Lift nodig").check();
+  await page.getByLabel("Geen smartphone").check();
+  await page.getByLabel("Medicijnen die koel").check();
+  await expect(page.locator(".safety")).toContainText("verdieping 5");
+  await expect(page.locator(".safety")).toContainText("apotheek");
+  await expect(page.locator(".results")).toContainText("9 liter water");
+  await page.goto("/#huis");
+  await page
+    .getByLabel("Bekijk een voorwerp")
+    .selectOption({ label: "Telefoon" });
+  await expect(
+    page.getByRole("heading", { name: "Zonder smartphone" }),
+  ).toBeVisible();
+  await page.getByText("Schrijf je contactafspraken op").click();
+  await expect(page.getByLabel(/Wat doen we als bellen/)).toBeVisible();
+});
+test("appartement en afdrukken van een leeg noodplan zonder formulier", async ({
+  page,
+}) => {
+  await page.goto("/#simulatie");
+  await page.locator(".simtop select").selectOption("Appartement");
+  await page.getByRole("button", { name: "Water", exact: true }).click();
+  await page.getByRole("slider").press("ArrowRight");
+  await expect(page.getByText(/Kraan · Lagere druk mogelijk/)).toBeVisible();
+  await page.goto("/#plan");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("textarea").first()).toBeHidden();
+  await expect(page.getByText("Nog in te vullen").first()).toBeVisible();
+});
+test("eigen getallen, baby, datums, boodschappen en gegevens wissen", async ({
+  page,
+}) => {
+  await page.goto("/#voorbereiding");
+  await page.getByLabel("Baby in huis").check();
+  await expect(page.getByLabel("Kinderen (ook baby’s)")).toHaveValue("1");
+  await page.getByRole("button", { name: "Deze getallen kloppen" }).click();
+  await expect(page.locator(".shortFields")).not.toContainText("Voorbeeld");
+  await page.getByText("Naar mijn noodpakket").click();
+  await page.getByLabel("Status van Zaklamp").selectOption("Nog regelen");
+  await expect(
+    page.locator(".shopping li").filter({ hasText: "Zaklamp" }),
+  ).toHaveCount(1);
+  const first = page.locator(".kitRow").filter({ hasText: "EHBO-doos" });
+  await first.getByRole("checkbox").check();
+  await first.locator("summary").click();
+  await first.getByLabel("Houdbaar tot").fill("2000-01-01");
+  await page.reload();
+  await expect(first).toContainText("datum verstreken");
+  await page.goto("/#over");
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Wis mijn invoer op dit apparaat").click();
+  await expect(page.locator(".opening")).toBeVisible();
+  await page.goto("/#voorbereiding");
+  await expect(page.getByLabel("Kinderen (ook baby’s)")).toHaveValue("0");
+  await page.goto("/#pakket");
+  await expect(first).not.toContainText("datum verstreken");
 });

@@ -6,11 +6,15 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
     "Huishouden",
     [
       ["adults", "Volwassenen"],
-      ["kids", "Kinderen"],
+      ["kids", "Kinderen (ook baby’s)"],
+      ["baby", "Er is een baby in huis (tel mee bij de kinderen)"],
+      ["noMobile", "Geen smartphone beschikbaar"],
+      ["coldMeds", "Medicijnen moeten koel blijven"],
       ["start", "Beginuur (0–23)"],
       ["pets", "Huisdieren"],
       ["animal", "Soort dier", ["Hond", "Kat", "Anders"]],
       ["petWater", "Liter per dier per dag"],
+      ["plan", "Afspraken voor noodgevallen gemaakt"],
       ["care", "Extra toegankelijkheid of stroomafhankelijke zorg nodig"],
     ],
   ],
@@ -34,6 +38,8 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
         "Woningtype",
         ["Rijtjeshuis", "Appartement", "Twee-onder-een-kap", "Vrijstaand"],
       ],
+      ["floor", "Verdieping (0 is begane grond)"],
+      ["lift", "Afhankelijk van een lift"],
       ["insulation", "Isolatie", ["Matig", "Gemiddeld", "Goed"]],
       [
         "heat",
@@ -93,14 +99,20 @@ const groups: [string, [keyof Home, string, string[]?][]][] = [
 export function Setup({
   home,
   update,
+  confirmed,
   ...props
-}: LocationProps & { home: Home; update: (h: Home) => void }) {
+}: LocationProps & {
+  home: Home;
+  update: (h: Home) => void;
+  confirmed: string[];
+}) {
   return (
     <>
       <p>
-        Pas het voorbeeld aan of ga direct verder. Je gegevens blijven op dit
-        apparaat. De regionale simulatie gebruikt je eigen instellingen. Andere
-        scenario’s kunnen enkele waarden vervangen.
+        Pas het voorbeeld aan of ga direct verder. Bij aangepaste velden staat
+        ‘Eigen invoer’. Je gegevens blijven op dit apparaat. De regionale
+        simulatie gebruikt je eigen instellingen. Andere scenario’s kunnen
+        enkele waarden vervangen.
       </p>
       <Locator {...props} />
       {groups.map(([group, fields], i) => (
@@ -154,7 +166,10 @@ export function Setup({
                         ? 168
                         : 100000);
               return (
-                <label key={key}>
+                <label
+                  key={key + "-" + (key === "kids" && home.baby)}
+                  className={confirmed.includes(key) ? "own" : "sample"}
+                >
                   {typeof value === "boolean" ? (
                     <>
                       <input
@@ -205,10 +220,17 @@ export function Setup({
                                 el.value === "" ? Math.max(0, min) : +el.value,
                               );
                           }}
-                          onBlur={(e) => (e.target.value = String(home[key]))}
+                          onBlur={(e) => {
+                            if (!e.target.validity.valid)
+                              e.target.reportValidity();
+                            e.target.value = String(home[key]);
+                          }}
                         />
                       )}
                     </>
+                  )}
+                  {confirmed.includes(key) && (
+                    <small aria-hidden="true"> · Eigen invoer</small>
                   )}
                 </label>
               );

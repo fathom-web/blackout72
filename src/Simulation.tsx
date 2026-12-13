@@ -14,9 +14,9 @@ import {
   Minimize2,
   Pause,
   Play,
-  Printer,
   RotateCcw,
 } from "lucide-react";
+import { landmarks, Neighbourhood, Warmth } from "./Story";
 import { Street } from "./Street";
 import { Water, Food } from "./Resources";
 import { Events } from "./Events";
@@ -42,7 +42,7 @@ function Metrics({ s }: { s: State }) {
       {[
         ["Water", fmt(s.water) + " l"],
         ["Porties", fmt(s.food)],
-        ["Telefoon", fmt(s.phone) + "%"],
+        ["Telefoon", s.h.noMobile ? "Geen toestel" : fmt(s.phone) + "%"],
         ["Binnen", fmt(s.room) + " °C"],
       ].map(([name, value], i) => {
         const Icon = metricIcons[i];
@@ -84,7 +84,10 @@ function Assumptions({ s }: { s: State }) {
   const { h } = s;
   return (
     <p>
-      {h.house} · {h.outdoor} °C gemiddeld buiten ·{" "}
+      {h.radio ? "Radio aanwezig" : "Geen radio"} ·{" "}
+      {h.torch ? "Zaklamp" : "Geen zaklamp"} ·{" "}
+      {h.plan ? "Afspraken gemaakt" : "Geen afspraken"} · {h.house} ·{" "}
+      {h.outdoor} °C gemiddeld buiten ·{" "}
       {h.congestion
         ? "netwerkdruk vanaf uur " + h.congestion
         : "geen extra netwerkdruk"}{" "}
@@ -101,6 +104,7 @@ function Assumptions({ s }: { s: State }) {
   );
 }
 type Props = {
+  initialView: number;
   home: Home;
   scenario: Scenario;
   hour: number;
@@ -126,24 +130,26 @@ const sections = [
   "Vergelijken",
 ];
 export default function Simulation({
+  initialView,
   home,
   scenario,
   hour,
   change,
   jump,
 }: Props) {
-  const [replay, restart] = useState(0);
+  const [before, preview] = useState(initialView === 0 && hour === 0);
   const [second, compare] = useState<Scenario>("Voorbereid huishouden");
   const [editing, edit] = useState(false),
     [otherHome, adjust] = useState(home);
   const [playing, play] = useState(false),
     [speed, rate] = useState(1),
     [extended, extend] = useState(hour > 72),
-    [view, show] = useState(0),
+    [view, show] = useState(initialView),
     [wide, expand] = useState(false);
   const max = extended || scenario === "Langdurige uitval" ? 168 : 72;
   const seek = (v: number) => {
     play(false);
+    preview(false);
     jump(v);
   };
   useEffect(() => {
@@ -191,6 +197,7 @@ export default function Simulation({
     if (hour > 72) extend(true);
   }
   const move = (i: number) => {
+    preview(false);
     show(i);
     if (i !== 0) play(false);
   };
@@ -220,7 +227,9 @@ export default function Simulation({
           {wide ? <Minimize2 /> : <Maximize2 />}
         </button>
       </div>
-      {view === 0 && <Street key={scenario + replay} s={s} />}
+      {view === 0 && (
+        <Street before={before} start={() => preview(false)} s={s} />
+      )}
       <div className="timeline">
         <div className="transport">
           <strong>
@@ -231,7 +240,7 @@ export default function Simulation({
             onClick={() => {
               seek(0);
               show(0);
-              restart((v) => v + 1);
+              preview(true);
             }}
           >
             <RotateCcw />
@@ -247,6 +256,7 @@ export default function Simulation({
             className="go"
             aria-label={playing ? "Pauze" : "Afspelen"}
             onClick={() => {
+              preview(false);
               if (hour >= max) jump(0);
               play(!playing);
             }}
@@ -324,155 +334,217 @@ export default function Simulation({
           />
         </div>
       </div>
-      {hour >= 72 && (
-        <p role="status">
-          <b>72 uur is een voorbereidingsperiode.</b> De storing kan langer
-          duren.{" "}
-          {max === 72 && (
-            <button onClick={() => extend(true)}>Verken zeven dagen</button>
-          )}
-        </p>
-      )}
-      {view !== 0 && (
-        <div className="currenttime">
-          <small>
-            Simulatie · {String(s.clock).padStart(2, "0")}:00 · {fmt(s.outside)}{" "}
-            °C buiten ·{" "}
-            {s.grid ? "Net aan" : s.power ? "Thuisaccu" : "Geen stroom in huis"}
-          </small>
-        </div>
-      )}
-      {view === 1 && <House s={s} />}
-      {view === 2 && <Water s={s} />}
-      {view === 3 && <Food s={s} />}
-      {view === 4 && <Phone s={s} />}
-      {view === 5 && <Network s={s} />}
-      {view === 6 ? (
+      <div className="chapters">
+        <label>
+          Ga naar een moment
+          <select value="" onChange={(e) => seek(Number(e.target.value))}>
+            <option value="" disabled>
+              Kies een moment
+            </option>
+            {landmarks(s.h.start).map(({ at, title }) => (
+              <option key={title} value={at}>
+                {title} · uur {at}
+              </option>
+            ))}
+          </select>
+        </label>
+        <a href="#instellen">Pas je huishouden en begintijd aan</a>
+      </div>
+      {!before && (
         <>
-          <div className="compare">
-            <section>
-              <ScenarioSelect
-                label="A · huidig"
-                value={scenario}
-                change={setScenario}
-              />
-              <Metrics s={s} />
-              <Assumptions s={s} />
-            </section>
-            <section>
-              <ScenarioSelect
-                label="B · vergelijking"
-                value={second}
-                change={(v) => {
-                  edit(false);
-                  adjust(home);
-                  compare(v);
-                }}
-              />
-              <Metrics s={other} />
-              <Assumptions s={other} />
-            </section>
-          </div>
-          <button
-            onClick={() => {
-              adjust(other.h);
-              compare(names[0]);
-              edit(true);
-            }}
-          >
-            Pas voorraad B aan
-          </button>
-          {editing && (
-            <div className="fields">
-              {(["water", "bank", "backup"] as const).map((k, i) => (
-                <label key={k}>
-                  {["Water B (l)", "Powerbank B (Wh)", "Thuisaccu B (kWh)"][i]}
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={otherHome[k]}
-                    onChange={(e) =>
-                      adjust({
-                        ...otherHome,
-                        [k]: Math.max(0, +e.target.value),
-                      })
-                    }
-                  />
-                </label>
-              ))}
+          {(hour >= 72 || s.grid) && (
+            <p>
+              <a href="#herstel">Wat doe je als de stroom terugkomt?</a>
+            </p>
+          )}
+          {hour >= 72 && (
+            <p role="status">
+              <b>72 uur is een voorbereidingsperiode.</b> De storing kan langer
+              duren.{" "}
+              {max === 72 && (
+                <button onClick={() => extend(true)}>Verken zeven dagen</button>
+              )}
+            </p>
+          )}
+          {view !== 0 && (
+            <div className="currenttime">
+              <small>
+                Simulatie · {String(s.clock).padStart(2, "0")}:00 ·{" "}
+                {fmt(s.outside)} °C buiten ·{" "}
+                {s.grid
+                  ? "Net aan"
+                  : s.power
+                    ? "Thuisaccu"
+                    : "Geen stroom in huis"}
+              </small>
             </div>
           )}
-          <p>
-            Dezelfde tijdlijn stuurt beide huishoudens. Kies 7 dagen om voorbij
-            de eerste 72 uur te kijken.
-          </p>
-          <Suspense fallback="Grafiek laden…">
-            <Trends
-              {...{ home, scenario, second, other: otherHome, hour, max }}
-            />
-          </Suspense>
-        </>
-      ) : (
-        <Metrics s={s} />
-      )}
-      <div className="explain">
-        <div>
-          <h3>
-            Uur {hour} · {String(s.clock).padStart(2, "0")}:00
-          </h3>
-          <p>
-            {s.grid
-              ? "Netstroom hersteld."
-              : s.power
-                ? "De accu levert stroom."
-                : "De woning heeft geen stroom."}{" "}
-            {s.tap}. {s.phone ? s.mobile : "Telefoon leeg"}.{" "}
-            {s.h.radio
-              ? "Een radio op batterijen is aanwezig."
-              : "Spreek af hoe je zonder internet contact houdt."}
-          </p>
-          <details>
-            <summary>Weer en aannames</summary>
-            <Assumptions s={s} />
-            <p>
-              Van {fmt(s.rise)} tot {fmt(24 - s.rise)} uur daglicht. Buiten nu{" "}
-              {fmt(s.outside)} °C. Gevoeligheidsbereik binnen {fmt(s.range[0])}{" "}
-              tot {fmt(s.range[1])} °C. De buitenlucht en zon beïnvloeden de
-              woning sterker bij matige isolatie. Verken de temperatuurcurve
-              onder Vergelijken.
-            </p>
-            <a href="#kennisbank">Berekeningen en beperkingen</a>
-          </details>
-          <details>
-            <summary>Momenten op de tijdlijn</summary>
-            {schedule.map((e) => (
+          {view === 1 && <House s={s} />}
+          {view === 2 && <Water s={s} />}
+          {view === 3 && <Food s={s} />}
+          {view === 4 && <Phone s={s} />}
+          {view === 5 && <Network s={s} />}
+          {view === 6 ? (
+            <>
+              <h2>Twee huishoudens, dezelfde storing</h2>
               <button
-                className="moment"
-                key={e.key}
-                onClick={() => seek(Math.ceil(e.at))}
+                onClick={() => {
+                  setScenario("Zonder noodvoorraad");
+                  adjust(home);
+                  edit(false);
+                  compare("Voorbereid huishouden");
+                }}
               >
-                Uur {fmt(e.at)} · {e.text}
+                Vergelijk alleen de voorbereiding
               </button>
-            ))}
-          </details>
-          <details>
-            <summary>Alle voorzieningen</summary>
-            {services(s).map(([name, value, note]) => (
-              <p key={name}>
-                <b>
-                  {name} · {value}
-                </b>
-                <br />
-                {note}
+              <div className="compare">
+                <section>
+                  <ScenarioSelect
+                    label="A · huidig"
+                    value={scenario}
+                    change={setScenario}
+                  />
+                  <Metrics s={s} />
+                  <Assumptions s={s} />
+                </section>
+                <section>
+                  <ScenarioSelect
+                    label="B · vergelijking"
+                    value={second}
+                    change={(v) => {
+                      edit(false);
+                      adjust(home);
+                      compare(v);
+                    }}
+                  />
+                  <Metrics s={other} />
+                  <Assumptions s={other} />
+                </section>
+              </div>
+              <button
+                onClick={() => {
+                  adjust(other.h);
+                  compare(names[0]);
+                  edit(true);
+                }}
+              >
+                Pas voorraad B aan
+              </button>
+              {editing && (
+                <div className="fields">
+                  {(["water", "bank", "backup"] as const).map((k, i) => (
+                    <label key={k}>
+                      {
+                        [
+                          "Water B (l)",
+                          "Powerbank B (Wh)",
+                          "Thuisaccu B (kWh)",
+                        ][i]
+                      }
+                      <input
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={otherHome[k]}
+                        onChange={(e) =>
+                          adjust({
+                            ...otherHome,
+                            [k]: Math.max(0, +e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
+              <p>
+                Dezelfde tijdlijn stuurt beide huishoudens. Kies 7 dagen om
+                voorbij de eerste 72 uur te kijken.
               </p>
-            ))}
-          </details>
-          <a href="#instellen">Huishouden en begintijd aanpassen</a>
-        </div>
-        <Events s={s} jump={seek} />
-      </div>
-      <a className="primary" href="#rapport">
+              <Suspense fallback="Grafiek laden…">
+                <Trends
+                  {...{ home, scenario, second, other: otherHome, hour, max }}
+                />
+              </Suspense>
+            </>
+          ) : (
+            <Metrics s={s} />
+          )}
+          <div className="explain">
+            <div>
+              <h3>
+                Uur {hour} · {String(s.clock).padStart(2, "0")}:00
+              </h3>
+              <p>
+                {s.grid
+                  ? "Netstroom hersteld."
+                  : s.power
+                    ? "De accu levert stroom."
+                    : "De woning heeft geen stroom."}{" "}
+                {s.tap}.{" "}
+                {s.h.noMobile
+                  ? "Geen smartphone"
+                  : s.phone
+                    ? s.mobile
+                    : "Telefoon leeg"}
+                .{" "}
+                {s.h.radio
+                  ? "Een radio op batterijen is aanwezig."
+                  : "Spreek af hoe je zonder internet contact houdt."}
+              </p>
+              <details>
+                <summary>Weer en aannames</summary>
+                <Assumptions s={s} />
+                <p>
+                  Van {fmt(s.rise)} tot {fmt(24 - s.rise)} uur daglicht. Buiten
+                  nu {fmt(s.outside)} °C. Gevoeligheidsbereik binnen{" "}
+                  {fmt(s.range[0])} tot {fmt(s.range[1])} °C. De buitenlucht en
+                  zon beïnvloeden de woning sterker bij matige isolatie. Verken
+                  de temperatuurcurve onder Vergelijken.
+                </p>
+                <a href="#kennisbank">Berekeningen en beperkingen</a>
+              </details>
+              <details>
+                <summary>Momenten op de tijdlijn</summary>
+                {schedule.map((e) => (
+                  <button
+                    className="moment"
+                    key={e.key}
+                    onClick={() => seek(Math.ceil(e.at))}
+                  >
+                    Uur {fmt(e.at)} · {e.text}
+                  </button>
+                ))}
+              </details>
+              <details>
+                <summary>Alle voorzieningen</summary>
+                {services(s).map(([name, value, note]) => (
+                  <p key={name}>
+                    <b>
+                      {name} · {value}
+                    </b>
+                    <br />
+                    {note}
+                  </p>
+                ))}
+              </details>
+              <p>
+                Bij acuut gevaar bel je 112. Gebruik dit nummer niet om alleen
+                een stroomstoring te melden. <Cite id="power" />
+              </p>
+            </div>
+            <Events s={s} jump={seek} />
+          </div>
+          <div className="explain">
+            <Neighbourhood s={s} />
+            <Warmth s={s} />
+          </div>
+        </>
+      )}
+      <a className="primary" href="#voorbereiding">
+        Doe de 72-uurscheck
+      </a>
+      <a className="reportLink" href="#rapport">
         Mijn voorbereidingsrapport
       </a>
     </div>
@@ -488,34 +560,6 @@ export function Report({
   scenario: Scenario;
 }) {
   const { h, people, daily } = s;
-  const checklist = [
-    s.need[3]
-      ? "Vul " + fmt(s.need[3]) + " liter water aan."
-      : "Controleer de houdbaarheid van je water.",
-    h.food < 9 * people
-      ? "Vul " + (9 * people - h.food) + " houdbare porties aan."
-      : "Controleer houdbaarheid en bereiding.",
-    h.radio
-      ? "Stel de regionale omroep in."
-      : "Leg een radio op batterijen klaar.",
-    h.torch && h.cells
-      ? "Test je zaklamp."
-      : "Leg een zaklamp en reservebatterijen klaar.",
-    "Laad je telefoon en powerbanks op. Schrijf contactgegevens op.",
-    "Controleer je medicijnen voor " +
-      h.medicine +
-      " dag(en) met je apotheek en maak afspraken over hulp.",
-    h.care
-      ? "Regel met je zorgverlener een toegankelijk noodplan en vervangende voeding voor hulpmiddelen."
-      : "Bespreek met buren wie hulp kan gebruiken.",
-    h.cash < s.cashAdvice
-      ? "Bouw je contante reserve rustig op. Het verschil met het advies is € " +
-        fmt(s.cashAdvice - h.cash) +
-        "."
-      : "Controleer of je verschillende biljetten en munten hebt.",
-    "Controleer dekens en hygiëneartikelen.",
-    ...(h.pets ? ["Leg dierenvoer en water klaar voor je huisdieren."] : []),
-  ];
   return (
     <>
       <p>
@@ -575,8 +619,14 @@ export function Report({
       </p>
       <h3>Bereikbaar blijven</h3>
       <p>
-        Telefoon bij aanvang {h.phone}%, powerbank {h.bank} Wh waarvan{" "}
-        {fmt(s.bank)} Wh over. {s.mobile}.{" "}
+        {h.noMobile ? (
+          "Geen smartphone."
+        ) : (
+          <>
+            Telefoon bij aanvang {h.phone}%, powerbank {h.bank} Wh waarvan{" "}
+            {fmt(s.bank)} Wh over. {s.mobile}.
+          </>
+        )}{" "}
         {h.radio ? "Stel de radio af." : "Regel een radio op batterijen."}{" "}
         Bespreek waar je elkaar ontmoet zonder bereik.
       </p>
@@ -592,47 +642,18 @@ export function Report({
           {Math.max(0, 6 * h.pets - h.petFood)} porties in dit voorbeeld.
         </p>
       )}
-      <h2>Persoonlijke controlelijst</h2>
-      <p>
-        De Rijksoverheid adviseert voor 72 uur € 70 per volwassene en € 30 per
-        kind aan contant geld. Voor jouw huishouden is dat{" "}
-        <strong>€ {fmt(s.cashAdvice)}</strong>. Dit is een richtbedrag. Bouw je
-        voorraad rustig op.
-      </p>
-      <p>
-        <Cite id="rijk" />
-      </p>
-      <h3>Eerst regelen</h3>
-      {checklist
-        .sort(
-          (a, b) =>
-            Number(b.includes("zorgverlener")) -
-            Number(a.includes("zorgverlener")),
-        )
-        .map((t, i) => (
-          <div key={t}>
-            {i === 3 && <h3>Daarna controleren</h3>}
-            <label className="task" key={t}>
-              <input type="checkbox" />
-              {t}
-            </label>
-          </div>
-        ))}
       <p>
         De berekening is een oefening. Werkelijke behoefte en herstel zijn
         onbekend. Zeven dagen is een verkenning. Volg bij een echte storing de
         autoriteiten.
       </p>
+      <Warmth s={s} />
       <h2>Informatie in de buurt</h2>
       <LocalInfo code={code} />
       <p>
         <Cite id="radio" /> · <Cite id="power" /> ·{" "}
         <a href="#kennisbank">Methode en bronnen</a>
       </p>
-      <button className="primary" onClick={() => window.print()}>
-        <Printer />
-        Afdrukken of opslaan als pdf
-      </button>
     </>
   );
 }

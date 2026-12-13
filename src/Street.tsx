@@ -1,9 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  House,
-  ShoppingBasket,
-  Hospital,
-  CarFront,
   PanelsTopLeft,
   Power,
   Sun,
@@ -128,17 +124,15 @@ function Block({
     </g>
   );
 }
-export function Street({ s }: { s: State }) {
-  const [before, preview] = useState(s.hour === 0);
-  useEffect(() => {
-    if (!before) return;
-    if (s.hour > 0) {
-      preview(false);
-      return;
-    }
-    const timer = setTimeout(() => preview(false), 2300);
-    return () => clearTimeout(timer);
-  }, [before, s.hour]);
+export function Street({
+  s,
+  before,
+  start,
+}: {
+  s: State;
+  before: boolean;
+  start: () => void;
+}) {
   const grid = (before && s.hour === 0) || s.grid;
   const { light, phase, sun, clock, h } = s;
   const bright = light >= 0.5,
@@ -155,20 +149,58 @@ export function Street({ s }: { s: State }) {
             : Sun;
   const [diagram, toggleDiagram] = useState(false);
   const [focus, set] = useState(0);
+  function inside() {
+    if (before) return "Licht en apparaten hebben netstroom.";
+    if (s.grid)
+      return "Het licht brandt weer. Controleer welke apparaten weer werken. De verbinding met internet kan nog ontbreken.";
+    if (s.power)
+      return (
+        "De thuisaccu levert nu stroom aan de aangesloten apparaten. Er is nog " +
+        fmt(s.battery) +
+        " kWh beschikbaar in dit voorbeeld."
+      );
+    if (s.hour >= 72)
+      return "Het huis zit nog zonder stroom. De eerste drie dagen zijn voorbij. Welke spullen kun je delen en wie kan jou helpen?";
+    if (s.hour >= 48)
+      return (
+        "Je hebt nog " +
+        fmt(s.food) +
+        " houdbare porties. Wat kun je eten als de kookplaat niet werkt? Kijk samen wat er in de kast ligt."
+      );
+    if (s.hour >= 24)
+      return (
+        "De stroom is al een dag weg. Er is nog " +
+        fmt(s.water) +
+        " liter flessenwater. " +
+        (s.tap === "Geen toevoer"
+          ? "In dit voorbeeld komt er ook geen water uit de kraan."
+          : "De kraan kan nog werken.")
+      );
+    if (s.hour <= 1)
+      return "Het licht gaat uit. De koelkast en de wifi-router krijgen geen stroom meer.";
+    if (clock >= 23 || clock < 6)
+      return h.torch
+        ? "Het is nacht. Je hebt een zaklamp opgegeven. Weet iedereen in huis waar die ligt?"
+        : "Het is nacht. Hoe vind je zonder licht de weg naar het toilet? Leg vooraf een zaklamp op een vaste plek.";
+    if (clock < 12)
+      return "De ochtend begint zonder stroom. Wat kun je als ontbijt klaarmaken zonder waterkoker of elektrisch fornuis?";
+    if (clock >= 18)
+      return h.radio
+        ? "De avond valt. Je hebt een radio. Wie luistert mee naar het nieuws uit de regio?"
+        : "De avond valt. Waar hoor je nieuws als je niet meer kunt bellen? Spreek af bij wie je radio kunt luisteren.";
+    return h.plan
+      ? "Welke afspraken hebben jullie gemaakt om elkaar te vinden zonder telefoon?"
+      : "De wifi is uit. Hoe bereik je huisgenoten die van huis zijn? Bespreek een plek en tijd om elkaar te ontmoeten.";
+  }
   const views = [
-    [
-      "In huis",
-      grid
-        ? "Licht en apparaten hebben netstroom."
-        : s.power
-          ? "De thuisaccu levert nu stroom aan de aangesloten apparaten."
-          : "Het licht gaat uit. De koelkast en de wifi-router krijgen geen stroom meer.",
-    ],
+    ["In huis", inside()],
     [
       "Op straat",
-      grid
-        ? "De tram kan rijden en de verkeerslichten werken."
-        : "In deze wijk stopt de tram. De lantaarns en verkeerslichten zijn uit. Andere vervoersvormen kunnen blijven werken.",
+      s.grid
+        ? "Er is weer stroom. Of de tram alweer rijdt, weten we nog niet."
+        : grid
+          ? "De tram kan rijden en de verkeerslichten werken."
+          : "In deze wijk stopt de tram. De lantaarns en verkeerslichten zijn uit. Andere vervoersvormen kunnen blijven werken.",
     ],
     [
       "In de winkel",
@@ -185,14 +217,17 @@ export function Street({ s }: { s: State }) {
           : "De veronderstelde noodstroom is niet beschikbaar. De werkelijke zorgverlening is onbekend.",
     ],
   ];
-  const places = [House, CarFront, ShoppingBasket, Hospital];
+
   return (
     <section
       className={"street " + (grid ? "working" : "outage")}
       aria-label="Voorbeeldwijk"
     >
       <div className="stage">
-        <Lightscape lit={grid} light={light} sun={sun} weather={h.weather} />
+        <div className="scenePhoto">
+          <Lightscape lit={grid} light={light} sun={sun} weather={h.weather} />
+          <small>Beeldreconstructie · fictieve wijk</small>
+        </div>
         <div className="streetcopy">
           <div className="eyebrow">
             Simulatie · Dag {1 + Math.floor(s.hour / 24)}
@@ -206,34 +241,27 @@ export function Street({ s }: { s: State }) {
             <h2>{views[focus][0]}</h2>
             <p>{views[focus][1]}</p>
           </div>
-          <button
-            className="replay"
-            onClick={() => preview(!before)}
-            disabled={s.hour !== 0}
-            aria-label={s.hour === 0 ? "Herhaal stroomuitval" : undefined}
-          >
-            <Power size={16} /> {grid ? "Net aan" : "Net uit"}
-          </button>
-        </div>
-        <div
-          className="markers"
-          role="group"
-          aria-label="Ontdek de fictieve wijk"
-        >
-          {places.map((Icon, i) => (
-            <button
-              type="button"
-              key={i}
-              onClick={() => set(i)}
-              aria-pressed={i === focus}
-              aria-label={views[i][0]}
-              title={views[i][0]}
-            >
-              <Icon size={20} />
-              <span>{views[i][0]}</span>
+          {before ? (
+            <button className="primary" onClick={start}>
+              <Power size={18} />
+              Start de stroomuitval
             </button>
-          ))}
+          ) : (
+            <strong className="net">{grid ? "Net aan" : "Net uit"}</strong>
+          )}
         </div>
+      </div>
+      <div className="places" role="group" aria-label="Ontdek de fictieve wijk">
+        {views.map(([name], i) => (
+          <button
+            type="button"
+            key={name}
+            onClick={() => set(i)}
+            aria-pressed={i === focus}
+          >
+            {name}
+          </button>
+        ))}
         <button
           className="diagram"
           aria-expanded={diagram}

@@ -32,6 +32,12 @@ export function Water({ s }: { s: State }) {
           </i>
         ))}
       </div>
+      <p>
+        Bij de start heb je {fmt(h.water / s.people)} liter per persoon, vóór
+        water voor dieren. Voor mensen is het advies {s.peopleWater} liter voor
+        drie dagen. Je komt daarvoor {fmt(s.peopleShort)} liter tekort. Dit zegt
+        niet hoeveel je lichaam nodig heeft. <Cite id="vitens" />
+      </p>
       <h3>
         {fmt(s.water)} van {fmt(h.water)} l over
       </h3>
@@ -125,7 +131,19 @@ export function Food({ s }: { s: State }) {
         Meet de echte temperatuur en volg het advies per product. Het model kan
         niet bepalen of iets veilig is.
       </p>
-      <Cite id="food" />
+      <h3>Wat kun je veilig eten?</h3>
+      <p>
+        Houd de deuren zo veel mogelijk dicht. Meet de temperatuur. Is de
+        koelkast echt warmer dan 10 °C? Gooi kwetsbare producten zoals rauw
+        vlees, vis en gesneden groente weg. Volg voor de vriezer het aparte
+        advies over ontdooid eten. <Cite id="food" />
+      </p>
+      <p>
+        Een blik bonen dat je koud kunt eten is anders dan droge rijst die je
+        nog moet koken. Houd ook eten klaar dat je zonder warmte kunt gebruiken.
+        Gebruik nooit een barbecue of campingbrander binnen.{" "}
+        <Cite id="reserve" />
+      </p>
       <p>
         <Cite id="rijk" />
       </p>

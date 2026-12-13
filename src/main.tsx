@@ -1,29 +1,23 @@
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
-  BookOpen,
-  SquareActivity,
-  PanelLeft,
-  Info,
   ArrowRight,
-  MapPin,
-  ClipboardCheck,
   Menu,
   X,
-  Power,
-  Play,
   Users,
   Clock,
   Droplet,
   Utensils,
-  ChevronRight,
+  NotebookPen,
 } from "lucide-react";
+import { Opening } from "./Opening";
+import { Prepare, emptyBook, type Book, Summary } from "./Prepare";
 import "@fontsource-variable/inter/index.css";
 import "./styles.css";
 import "./living.css";
-import "@fontsource/anton/latin.css";
-import { Lightscape } from "./Lightscape";
+
 import "./cinema.css";
+import "./paper.css";
 import { defaults, names, simulate, fmt, type Scenario } from "./engine";
 import { Setup } from "./Setup";
 import { Local } from "./Local";
@@ -31,13 +25,19 @@ const Simulation = lazy(() => import("./Simulation"));
 const Report = lazy(() =>
   import("./Simulation").then((m) => ({ default: m.Report })),
 );
-import { Knowledge, Cite } from "./sources";
+import { Knowledge } from "./sources";
 const routes = {
   home: "Home",
   simulatie: "Simulatie",
   omgeving: "Mijn omgeving",
-  voorbereiding: "Voorbereiding",
-  kennisbank: "Kennisbank",
+  voorbereiding: "Jouw 72-uurscheck",
+  pakket: "Mijn noodpakket",
+  plan: "Mijn noodplan",
+  samen: "Samen in de buurt",
+  huis: "Jouw huis",
+  herstel: "Als de stroom terugkomt",
+
+  kennisbank: "Adviezen en bronnen",
   over: "Over dit project",
   instellen: "Mijn huishouden",
   rapport: "Mijn voorbereidingsrapport",
@@ -47,119 +47,15 @@ function route() {
   const hash = location.hash.slice(1);
   return Object.hasOwn(routes, hash) ? (hash as Route) : "home";
 }
-const icons = [
-  PanelLeft,
-  SquareActivity,
-  MapPin,
-  ClipboardCheck,
-  BookOpen,
-  Info,
-];
-const phases = [
-  [0, "De stroom valt uit", "Wat werkt er nog in huis?"],
-  [12, "Contact houden", "Hoe blijf je bereikbaar?"],
-  [24, "Water en eten", "Hoe lang gaat je voorraad mee?"],
-  [72, "Drie dagen verder", "Wat heeft je huishouden nodig?"],
+const links = [
+  ["simulatie", "Ervaar"],
+  ["huis", "Jouw huis"],
+  ["voorbereiding", "Bereid je voor"],
+  ["omgeving", "In je buurt"],
+  ["over", "Over Blackout 72"],
+  ["plan", "Mijn noodplan"],
 ] as const;
-function Intro({ jump }: { jump: (n: number) => void }) {
-  const [lit, light] = useState(true);
-  const [starting, start] = useState(false);
-  useEffect(() => {
-    if (!starting) return;
-    const timer = setTimeout(
-      () => {
-        location.hash = "instellen";
-      },
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1050,
-    );
-    return () => clearTimeout(timer);
-  }, [starting]);
-  return (
-    <>
-      <section className="hero">
-        <Lightscape lit={lit} />
-        <div className="wrap">
-          <div className="intro">
-            <div className="eyebrow">Interactieve simulatie</div>
-            <h1>
-              72 uur.
-              <br />
-              <span>Geen stroom.</span>
-            </h1>
-            <p>Wat betekent dat voor jou?</p>
-            <div className="actions">
-              <button
-                className="primary start"
-                disabled={starting}
-                onClick={() => {
-                  light(false);
-                  jump(0);
-                  start(true);
-                }}
-              >
-                <Play fill="currentColor" size={18} />
-                {starting ? "De stroom valt uit…" : "Start de simulatie"}
-              </button>
-              <a className="locate" href="#omgeving">
-                <MapPin size={20} />
-                Bekijk mijn omgeving
-              </a>
-            </div>
-            <a className="prepare" href="#voorbereiding">
-              <ClipboardCheck size={18} />
-              Controleer mijn voorbereiding <ArrowRight size={16} />
-            </a>
-          </div>
-          <button
-            className="switch"
-            role="switch"
-            aria-checked={lit}
-            aria-label="Stroom in de straat"
-            onClick={() => light(!lit)}
-          >
-            <Power size={17} />
-            Stroom {lit ? "aan" : "uit"}
-            <i />
-          </button>
-        </div>
-      </section>
-      <section className="phases">
-        <div className="wrap">
-          <div className="phasebar">
-            <h2>De eerste 72 uur</h2>
-            <a href="#simulatie">
-              Verken de tijdlijn <ArrowRight size={17} />
-            </a>
-          </div>
-          <div className="four">
-            {phases.map(([hour, title, text]) => (
-              <a key={hour} href="#simulatie" onClick={() => jump(hour)}>
-                <div className="still" />
-                <b>{String(hour).padStart(2, "0")} uur</b>
-                <strong>{title}</strong>
-                <small>{text}</small>
-                <ChevronRight size={20} />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="wrap explanation">
-        <h2>Wat gebeurt er als Nederland 72 uur zonder stroom zit?</h2>
-        <p>
-          Bekijk hoe een stroomuitval kan doorwerken in je woning, je buurt en
-          je dagelijkse keuzes. De 72 uur zijn een periode om je op voor te
-          bereiden. Hoe lang een echte storing duurt en wanneer de stroom
-          terugkomt, is onbekend.
-        </p>
-        <a href="#kennisbank">Bekijk de methode en bronnen →</a>
-        <p>
-          <Cite id="rijk" />
-        </p>
-      </section>
-    </>
-  );
-}
+const preparePages = ["voorbereiding", "pakket", "plan", "samen"];
 function initial<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem("b72:" + key) || "null") ?? fallback;
@@ -179,23 +75,32 @@ function App() {
       initial("scenario", names[0]),
     ),
     [hour, jump] = useState(() => initial("hour", 0));
+  const [book, write] = useState<Book>(() => initial("book", emptyBook));
+  const [confirmed, mark] = useState<string[]>(() => initial("fields", []));
   const [online, setOnline] = useState(navigator.onLine),
     [sync, setSync] = useState(""),
     [saved, save] = useState(true);
   useEffect(() => {
     try {
-      for (const [k, v] of Object.entries({ home, town: code, hour, scenario }))
+      for (const [k, v] of Object.entries({
+        home,
+        town: code,
+        hour,
+        scenario,
+        book,
+        fields: confirmed,
+      }))
         localStorage.setItem("b72:" + k, JSON.stringify(v));
     } catch {
       save(false);
     }
-  }, [home, code, scenario, hour]);
+  }, [home, code, scenario, hour, book, confirmed]);
   useEffect(() => {
     function navigate() {
       show(route());
       toggle(false);
       window.scrollTo(0, 0);
-      document.querySelector("main")?.focus();
+      document.querySelector("main")?.focus({ preventScroll: true });
     }
     function network() {
       setOnline(navigator.onLine);
@@ -212,7 +117,35 @@ function App() {
         .then((d) => d && setSync(d))
         .catch(() => setSync(""));
   }, []);
-  const setup = { code, choose, home, update };
+  function revise(next: typeof home) {
+    if (next.baby && next.kids === 0) {
+      if (home.baby) next.baby = false;
+      else next.kids = 1;
+    }
+    mark((old) =>
+      next === defaults
+        ? []
+        : Array.from(
+            new Set([
+              ...old,
+              ...Object.keys(home).filter(
+                (k) =>
+                  home[k as keyof typeof home] !== next[k as keyof typeof home],
+              ),
+            ]),
+          ),
+    );
+    update(next);
+  }
+  const setup = { code, choose, home, update: revise };
+  const prep = { home, update: revise, book, write, confirmed, mark, code };
+  const playing = page === "simulatie" || page === "huis";
+  useEffect(() => {
+    document.title =
+      page === "home"
+        ? "BLACKOUT 72 — Het licht gaat uit. En dan?"
+        : routes[page] + " · BLACKOUT 72";
+  }, [page]);
   const ready = home.kids + home.adults > 0;
   return (
     <>
@@ -221,36 +154,34 @@ function App() {
         href="#inhoud"
         onClick={(e) => {
           e.preventDefault();
-          document.querySelector("main")?.focus();
+          document.querySelector("main")?.focus({ preventScroll: true });
         }}
       >
         Naar inhoud
       </a>
       <header>
         <div className="wrap">
-          <a href="#home" className="brand">
-            <img src="./icon.svg" width="32" alt="" />
-            BLACKOUT<span>72</span>
+          <a
+            href="#home"
+            className="brand"
+            aria-label="Blackout 72 · Startpagina"
+          >
+            BLACK
+            <span className="ring" />
+            UT<span className="number">72</span>
           </a>
-          <nav className={menu ? "open" : ""}>
-            {(Object.keys(routes) as Route[]).slice(0, 6).map((k, i) => {
-              const Icon = icons[i];
-              return (
-                <a
-                  key={k}
-                  href={"#" + k}
-                  aria-current={
-                    page === k || (k === "simulatie" && page === "instellen")
-                      ? "page"
-                      : undefined
-                  }
-                  onClick={() => toggle(false)}
-                >
-                  <Icon size={20} />
-                  {routes[k]}
-                </a>
-              );
-            })}
+          <nav aria-label="Hoofdmenu" className={menu ? "open" : ""}>
+            {links.map(([k, label]) => (
+              <a
+                key={k}
+                href={"#" + k}
+                aria-current={page === k ? "page" : undefined}
+                onClick={() => toggle(false)}
+              >
+                {k === "plan" && <NotebookPen size={18} />}
+                {label}
+              </a>
+            ))}
           </nav>
           <button
             className="hamb"
@@ -277,25 +208,25 @@ function App() {
       <main id="inhoud" tabIndex={-1}>
         <Suspense fallback="Laden…">
           {page === "home" ? (
-            <Intro jump={jump} />
+            <Opening
+              start={() => {
+                jump(0);
+                change(names[0]);
+              }}
+            />
           ) : (
-            <div
-              className={
-                page === "simulatie" ? "wrap content living" : "wrap content"
-              }
-            >
+            <div className={playing ? "wrap content living" : "wrap content"}>
               <div className="pageTitle">
-                {page !== "simulatie" && (
-                  <div className="eyebrow">
-                    Blackout 72 · educatieve simulatie
-                  </div>
-                )}
+                {!playing && <div className="eyebrow">Blackout 72</div>}
                 <h1>{routes[page]}</h1>
               </div>
-              {(page === "instellen" || page === "voorbereiding") && (
+              {(preparePages.includes(page) || page === "herstel") && (
+                <Prepare {...prep} page={page} />
+              )}
+              {page === "instellen" && (
                 <div className="configure">
                   <div className="questions">
-                    <Setup {...setup} />
+                    <Setup {...setup} confirmed={confirmed} />
                   </div>
                   <aside className="selection">
                     <img alt="" src="./woning.webp" width="430" />
@@ -323,17 +254,13 @@ function App() {
                       {ready ? (
                         <a
                           className="primary"
-                          href={
-                            page === "instellen" ? "#simulatie" : "#rapport"
-                          }
+                          href="#simulatie"
                           onClick={() => {
-                            jump(page === "instellen" ? 0 : 72);
+                            jump(0);
                             change(names[0]);
                           }}
                         >
-                          {page === "instellen"
-                            ? "Naar de tijdlijn"
-                            : "Bekijk mijn rapport"}
+                          Naar de tijdlijn
                           <ArrowRight />
                         </a>
                       ) : (
@@ -351,36 +278,68 @@ function App() {
                   </a>
                 </>
               )}
-              {!ready && ["simulatie", "rapport"].includes(page) && (
+              {!ready && (playing || page === "rapport") && (
                 <a href="#instellen">Voeg eerst een persoon toe.</a>
               )}
-              {ready && page === "simulatie" && (
-                <Simulation {...{ home, hour, jump, scenario, change }} />
+              {ready && playing && (
+                <Simulation
+                  key={page}
+                  initialView={page === "huis" ? 1 : 0}
+                  {...{ home, hour, jump, scenario, change }}
+                />
               )}
               {ready && page === "rapport" && (
-                <Report
-                  s={simulate(home, scenario, hour)}
-                  code={code}
-                  scenario={scenario}
-                />
+                <>
+                  <Summary {...prep} />
+                  <Report
+                    s={simulate(home, scenario, hour)}
+                    code={code}
+                    scenario={scenario}
+                  />
+                </>
               )}
               {page === "kennisbank" && <Knowledge />}
               {page === "over" && (
                 <>
                   <p>
-                    BLACKOUT 72 is een onafhankelijk educatief project over
-                    langdurige stroomuitval in Nederland. Het toont mogelijke
-                    gevolgen en geen actuele storingen of officiële
+                    BLACKOUT 72 is een onafhankelijk initiatief van NOVYX FORGE
+                    over langdurige stroomuitval in Nederland. Het toont
+                    mogelijke gevolgen en geen actuele storingen of officiële
                     waarschuwingen. Bij acute nood bel je direct 112.
                   </p>
                   <p>
-                    De app bewaart je voorbeeldhuishouden, gemeente, scenario en
-                    tijdstip in deze browser. Wis de sitegegevens op een gedeeld
-                    apparaat. De postcode gaat alleen naar PDOK als je op Zoeken
-                    drukt. Na de eerste volledige download kun je de simulatie
-                    offline gebruiken. Externe bronnen vereisen internet.
+                    De app bewaart je noodplan, checklist, huishouden, gemeente,
+                    scenario en tijdstip in deze browser. Wis de sitegegevens op
+                    een gedeeld apparaat. De postcode gaat alleen naar PDOK als
+                    je op Zoeken drukt. Na de eerste volledige download kun je
+                    de simulatie offline gebruiken. Externe bronnen vereisen
+                    internet.
                   </p>
-                  <a href="#kennisbank">Methode en bronnen →</a>
+                  <p>
+                    De beelden zijn met AI gemaakte reconstructies van een
+                    fictieve buurt. De getoonde plekken zijn voorbeelden. Geen
+                    overheidsdienst of veiligheidscertificaat.
+                  </p>
+                  <a href="#kennisbank">Methode en bronnen</a>
+                  <h2>Je gegevens wissen</h2>
+                  <button
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Alle eigen invoer, afspraken en lijsten op dit apparaat wissen?",
+                        )
+                      ) {
+                        revise(defaults);
+                        choose("");
+                        change(names[0]);
+                        jump(0);
+                        write(emptyBook);
+                        location.hash = "home";
+                      }
+                    }}
+                  >
+                    Wis mijn invoer op dit apparaat
+                  </button>
                 </>
               )}
             </div>
@@ -390,12 +349,14 @@ function App() {
       <footer>
         <div className="wrap">
           <small>
-            BLACKOUT 72 · Onafhankelijke simulatie · Geen actuele noodinformatie
+            Een onafhankelijk initiatief van <strong>NOVYX FORGE</strong> ·{" "}
+            <a href="#kennisbank">Bronnen</a> · <a href="#over">Privacy</a> ·{" "}
+            <a href="#rapport">Mijn rapport</a>
           </small>
           <small>
             {sync
               ? "Offline kopie bijgewerkt op " + sync
-              : "Offline kopie niet bevestigd"}
+              : "Laad de site eerst online voor offline gebruik. Kopie nog niet bevestigd."}
           </small>
         </div>
       </footer>

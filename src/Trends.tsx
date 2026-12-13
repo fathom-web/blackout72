@@ -66,32 +66,32 @@ export default function Trends({
       </p>
       <ResponsiveContainer width="100%" height={240}>
         <LineChart data={data}>
-          <CartesianGrid stroke="#25394e" />
+          <CartesianGrid stroke="#c9c8bd" />
           <XAxis
             dataKey="uur"
-            stroke="#b3c3d4"
+            stroke="#585850"
             unit="u"
             type="number"
             domain={[0, max]}
           />
-          <YAxis width={48} stroke="#b3c3d4" />
-          <Tooltip contentStyle={{ background: "#101e30" }} />
+          <YAxis width={48} stroke="#585850" />
+          <Tooltip contentStyle={{ background: "#ffffff" }} />
           <Line
             dataKey="A"
-            stroke="#75c5ff"
+            stroke="#13566c"
             strokeWidth={3}
             dot={false}
             isAnimationActive={false}
           />
           <Line
             dataKey="B"
-            stroke="#ffb940"
+            stroke="#a43e21"
             strokeDasharray="6 4"
             strokeWidth={3}
             dot={false}
             isAnimationActive={false}
           />
-          <ReferenceLine x={hour} stroke="#fff" />
+          <ReferenceLine x={hour} stroke="#232421" />
         </LineChart>
       </ResponsiveContainer>
       <details>

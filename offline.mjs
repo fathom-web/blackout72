@@ -1,6 +1,8 @@
 import { readdirSync, writeFileSync, statSync } from "node:fs";
-const assets = readdirSync("dist", { recursive: true }).filter((p) =>
-  statSync("dist/" + p).isFile(),
+const assets = readdirSync("dist", { recursive: true }).filter(
+  (p) =>
+    statSync("dist/" + p).isFile() &&
+    !["gracht.webp", "momenten.webp", "delen.jpg"].includes(p),
 );
 writeFileSync(
   "dist/sw.js",
@@ -19,7 +21,18 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',event=>{
  if(event.request.method==='GET'&&event.request.url.startsWith(self.registration.scope)){
- event.respondWith(caches.open(version).then(async cache=>(await cache.match(event.request,{ignoreVary:true}))||fetch(event.request)))
+ event.respondWith(caches.open(version).then(async cache=>{
+  const hit=await cache.match(event.request,{ignoreVary:true})
+  if(hit)return hit
+  try{return await fetch(event.request)}
+  catch(error){
+    if(event.request.mode==="navigate"){
+      const fallback=await cache.match(event.request,{ignoreSearch:true,ignoreVary:true})
+      if(fallback)return fallback
+    }
+    throw error
+  }
+ }))
  }
 })
 `,

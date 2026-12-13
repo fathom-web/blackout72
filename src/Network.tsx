@@ -25,6 +25,16 @@ export function Network({ s }: { s: State }) {
         Kies een voorziening. Een bewegende lijn geeft een mogelijke invloed in
         dit scenario aan. Of de volgende dienst ook uitvalt, blijft onzeker.
       </p>
+      <label>
+        Kies een voorziening voor uitleg
+        <select value={id} onChange={(e) => set(+e.target.value)}>
+          {nodes.map(([name], i) => (
+            <option value={i} key={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
       <div
         className="linksMap"
         tabIndex={0}
