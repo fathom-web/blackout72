@@ -22,8 +22,8 @@ export function Network({ s }: { s: State }) {
     <>
       <h2>Wat hangt met elkaar samen?</h2>
       <p>
-        Kies een voorziening. Een bewegende lijn geeft een mogelijke invloed in
-        dit scenario aan. Of de volgende dienst ook uitvalt, blijft onzeker.
+        Kies een voorziening. Een stippellijn geeft een mogelijke invloed in dit
+        scenario aan. Of de volgende dienst ook uitvalt, blijft onzeker.
       </p>
       <label>
         Kies een voorziening voor uitleg
@@ -55,6 +55,7 @@ export function Network({ s }: { s: State }) {
                 x2={xy[b][0]}
                 y2={xy[b][1]}
                 className={active ? "active" : ""}
+                strokeDashoffset={active ? -s.hour * 4 : 0}
                 opacity={a === id || b === id ? 1 : 0.32}
               />
             ))}

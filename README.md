@@ -1,4 +1,4 @@
-# BLACKOUT 72 — The Human Edition
+# BLACKOUT 72 — De levende infographic
 
 **72 uur. Geen stroom. Wel voorbereid.**
 
@@ -8,12 +8,19 @@ Een onafhankelijk Nederlands voorlichtingsproject van NOVYX FORGE. De fictieve w
 
 ## In vijf minuten
 
-1. Kies **Ervaar de eerste 72 uur** en **Start de stroomuitval**. Verschuif de tijd, kies een moment of laat de tijd lopen. Onderzoek de wijk, je woning en je voorraden. In Vergelijken kun je twee huishoudens dezelfde storing laten ervaren.
+1. Kies **Ervaar de eerste 72 uur** en **[Start stroomuitval](https://fathom-web.github.io/blackout72/#simulatie)**. Op een klein scherm heet de knop **Start**. Drie dagen duren 90 seconden bij 1×. Tik op een tekening om te pauzeren en de uitleg te lezen. Kies een uur, een gebeurtenis of een snelheid van 0,5× tot 8×. Onderzoek ook de wijk, je woning en je voorraden. In Vergelijken kun je twee huishoudens dezelfde storing laten ervaren.
 2. **Bereid je voor** toont de 72-uurscheck. Pas het voorbeeld aan. Kijk wat er voor mensen nodig is en wat er apart voor dieren bijkomt. Via **Mijn noodpakket** maak je een boodschappenlijst met eigen aanvullingen, houdbaarheidsdata en opmerkingen.
 3. Kies **In je buurt** voor de gemeente, veiligheidsregio en radiofrequenties. Met enkel de gemeentelijst blijft je keuze lokaal. Een zoekopdracht met postcode gaat naar PDOK. De drie kaartpunten tonen alleen historische oefeningen.
 4. Maak een noodplan, bespreek het met buren en druk je [rapport](https://fathom-web.github.io/blackout72/#rapport) af op A4. Je kunt ook het lege plan afdrukken en samen op papier invullen. Kies voor pdf in de afdrukdialoog als je browser dit ondersteunt.
 
-Na de eerste volledige download staat de datum van de offline kopie onderaan. Afspraken, voorraden en de gemeentekeuze staan in deze browser. Gebruik **Over Blackout 72 → Wis mijn invoer op dit apparaat** op een gedeeld toestel. De beelden zijn met AI gemaakte reconstructies van een fictieve buurt.
+Na de eerste volledige download staat de datum van de offline kopie onderaan. Afspraken, voorraden en de gemeentekeuze staan in deze browser. Gebruik **Over Blackout 72 → Wis mijn invoer op dit apparaat** op een gedeeld toestel. De straatbeelden zijn illustratieve reconstructies van een fictieve buurt. De bewegende voorwerpen zijn eigen SVG-tekeningen.
+
+## De simulatie lezen
+
+- Standaard gebruik je direct flessenwater. Kies **Kraan blijft werken** om de voorraad te bewaren of **Geen kraanwater** om pas bij de voorbeeldonderbreking flessen aan te spreken. Met **Instellingen → Scenarioaannames** bepaal je in de regionale simulatie zelf de momenten van verminderde druk, druppelen, uitval en herstel. Zulke tijden zeggen niets over je postcode.
+- De telefoon gebruikt eerst de eigen accu. Bij 20% springt de powerbank bij, tenzij je direct aansluiten kiest. Huisvoeding kan het verbruik overnemen. Klik op de telefoon voor de energiebron en de resterende Wh.
+- Bij **Alle waarden en uitleg in tekst** staan de cijfers, de aannames en de bronnen. Bij minder beweging verstrijkt de tijd in stappen van één uur. De klok pauzeert als je het tabblad verlaat. De browser onthoudt het laatst bereikte hele uur.
+- Het overzicht na 72 uur leidt naar check, noodpakket, plan en lokale informatie. Je kunt door naar dag zeven. De werkelijke duur van een storing blijft onbekend.
 
 ## Starten
 

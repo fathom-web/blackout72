@@ -6,7 +6,9 @@ test("configuratie, toetsenbord, rapport en offline herladen", async ({
 }) => {
   await page.goto("/");
   await page.getByText("Ervaar de eerste 72 uur").click();
-  await page.getByText("Pas je huishouden en begintijd aan").click();
+  await page
+    .getByRole("link", { name: "Pas je huishouden en begintijd aan" })
+    .click();
   await page.getByLabel("Flessenwater (liter)").fill("27");
   await page.getByText("Naar de tijdlijn").click();
   await page.getByRole("slider").press("End");
@@ -91,17 +93,17 @@ test("mobiele tijdlijn, uitval, gebeurtenis en object", async ({ page }) => {
   await page.goto("/#simulatie");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await click("Start de stroomuitval");
+  await click("Start stroomuitval");
   await expect(page.getByText("Net uit", { exact: true })).toBeVisible({
     timeout: 8000,
   });
   await click("Volgende gebeurtenis");
   await expect(page.getByRole("slider")).toHaveValue("6");
-  await expect(page.getByText(/02:00 · Helder/)).toBeVisible();
+  await expect(page.locator(".filmTime").getByText(/02:00/)).toBeVisible();
   await click("Vorige gebeurtenis");
   await expect(page.getByRole("slider")).toHaveValue("0");
   await click("Volledig scherm");
-  await click("Afspelen");
+  await click("Hervatten");
   await page.waitForFunction(
     () =>
       Number(
@@ -177,6 +179,7 @@ test("lichtschakelaar, wijklocaties en uitklapbaar schema", async ({
   await light.click();
   await expect(light).not.toBeChecked();
   await page.getByRole("link", { name: "Ervaar", exact: true }).click();
+  await page.getByRole("button", { name: "Wijk", exact: true }).click();
   await page.getByRole("button", { name: "In de winkel" }).click();
   await expect(
     page.getByRole("heading", { name: "In de winkel" }),
@@ -200,7 +203,7 @@ test("gezin · vijf personen, dier, plan en boodschappen ook offline op telefoon
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByText("Ervaar de eerste 72 uur").click();
-  await page.getByText("Start de stroomuitval").click();
+  await page.getByRole("button", { name: "Start stroomuitval" }).click();
   await page.getByLabel("Ga naar een moment").selectOption("24");
   await expect(page.getByRole("slider")).toHaveValue("24");
   await page.getByRole("button", { name: "Woning", exact: true }).click();
