@@ -1,11 +1,21 @@
 import { useState, lazy, Suspense } from "react";
-import { places, lookup, missing, station, valid } from "./geo";
+import { places, lookup, missing, station, frequencies, valid } from "./geo";
 import regions from "./regions.json";
 import areas from "./areas.json";
 import { nearby, municipal } from "./points";
 import { Cite } from "./sources";
 const MapView = lazy(() => import("./MapView"));
 export type LocationProps = { code: string; choose: (code: string) => void };
+export function RadioGuide({ province }: { province: string }) {
+  return (
+    <p>
+      Regionale omroep in je provincie · <b>{station[province]}</b>
+      <br />
+      FM (MHz) · {frequencies[province]}. Probeer vooraf welke frequentie je
+      ontvangt. <Cite id="radio" />
+    </p>
+  );
+}
 export function LocalInfo({ code }: { code: string }) {
   const t = places.find((p) => p.code === code);
   const url = t && (regions as Record<string, string>)[t.region];
@@ -17,25 +27,26 @@ export function LocalInfo({ code }: { code: string }) {
             {t.name} · {t.province}
           </h3>
           <p>
-            {url ? (
-              <a href={url}>Veiligheidsregio {t.region} ↗</a>
+            {url && t.region !== "Gooi en Vechtstreek" ? (
+              <a href={url}>Veiligheidsregio {t.region}</a>
             ) : (
-              <>Veiligheidsregio {t.region}</>
+              <>
+                Veiligheidsregio {t.region} · directe pagina niet opnieuw te
+                controleren
+              </>
             )}{" "}
             · <Cite id="region" />
-            <br />
-            Regionale omroep in je provincie — {station[t.province]} ·{" "}
-            <Cite id="radio" />
           </p>
+          <RadioGuide province={t.province} />
           <small>
-            Indicatie op basis van het CBS-gemeentepunt (2025). Controleer je
-            regio. Je huishoudgegevens en uitvaltijden staan los van de
-            postcode.
+            Kaart en gemeentepunt van CBS (2025). Links gecontroleerd op 13
+            december 2026. Controleer je regio. Je huishoudgegevens en
+            uitvaltijden staan los van de postcode.
           </small>
           {municipal[t.name] ? (
             <p>
               <a href={municipal[t.name]}>
-                Crisisinformatie van de gemeente {t.name} ↗
+                Crisisinformatie van de gemeente {t.name}
               </a>
             </p>
           ) : (
@@ -61,12 +72,16 @@ export function LocalInfo({ code }: { code: string }) {
           )}
         </>
       )}
+      {!t && (
+        <p>
+          Kies je gemeente bij <a href="#omgeving">In je buurt</a> of kijk bij{" "}
+          <Cite id="region" />.
+        </p>
+      )}
       <h3>Noodsteunpunten</h3>
       {nearby(t?.name).map((p) => (
         <article key={p.name}>
-          <b>
-            {p.type} · {p.name}
-          </b>
+          <b>Historische oefening · {p.name}</b>
           <p>
             {p.address} · gemeente {p.town}
           </p>
@@ -112,10 +127,12 @@ export function Locator({ code, choose }: LocationProps) {
             set(
               "Controleer de gevonden gemeente. Vooral bij vier cijfers zijn meerdere uitkomsten mogelijk.",
             );
-          } catch {
+          } catch (error) {
             choose("");
             set(
-              "Geen resultaat of PDOK niet bereikbaar. Kies zelf een gemeente.",
+              error instanceof Error && error.message === "Meerdere gemeenten"
+                ? "Deze cijfers horen bij meerdere gemeenten. Voeg twee letters toe of kies zelf je gemeente."
+                : "Geen resultaat of PDOK niet bereikbaar. Vul de postcode met letters in of kies zelf een gemeente.",
             );
           } finally {
             wait(false);

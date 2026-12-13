@@ -10,7 +10,7 @@ const source = (
   url: path.startsWith("https") ? path : denk + path,
   topic,
   org,
-  checked: "2026-12-12",
+  checked: "2026-12-13",
   area: "Nederland",
   published:
     (
@@ -26,6 +26,93 @@ const source = (
     )[path] ?? null,
 });
 export const sources = {
+  traffic: {
+    ...source(
+      "Een grote stroomstoring en ineens staat alles stil…",
+      "https://www.brandweer.nl/nieuws/een-grote-stroomstoring-en-ineens-staat-alles-stil/",
+      "Voorbeelden van meldingen rond liften en verkeerslichten.",
+      "Brandweer Nederland",
+    ),
+    published: "2026-04-15",
+    area: "IJsselland",
+  },
+  solar: {
+    ...source(
+      "Je huis met zonnepanelen als energiecentrale, maar dan veilig",
+      "https://www.brandweer.nl/nieuws/je-huis-met-zonnepanelen-als-energiecentrale-maar-dan-veilig/",
+      "Installatie en onderhoud. Werking bij stroomuitval is een modelkeuze, vraag het je installateur.",
+      "Brandweer Nederland",
+    ),
+    published: "2023-05-24",
+  },
+  plan: source(
+    "Maak een noodplan",
+    "bereid-je-voor/noodplan",
+    "Ontmoeten, ophalen en hulp regelen als bellen niet lukt.",
+  ),
+  talk: source(
+    "Praat erover",
+    "bereid-je-voor/praat-erover",
+    "Afspraken met mensen in je buurt.",
+  ),
+  help: source(
+    "Ik heb hulp nodig",
+    "veelgestelde-vragen/ik-heb-hulp-nodig",
+    "Hulpmiddelen, medicijnen en een klein budget.",
+  ),
+  heat: source(
+    "Hitte",
+    "risicos/risicos-in-nederland/hitte",
+    "Hitte en mensen die extra hulp nodig hebben.",
+  ),
+  cash: source(
+    "Contant geld in jouw noodpakket",
+    "https://www.dnb.nl/betalen/contant-geld-in-jouw-noodpakket/",
+    "Richtbedragen voor noodzakelijke uitgaven in de eerste drie dagen. Je uitgaven kunnen anders zijn.",
+    "De Nederlandsche Bank",
+  ),
+  carbon: source(
+    "Koolmonoxide",
+    "https://www.brandweer.nl/onderwerpen/koolmonoxide/",
+    "Gevaar van verbranding en het belang van ventileren.",
+    "Brandweer Nederland",
+  ),
+  redcross: source(
+    "Wat te doen bij stroomuitval?",
+    "https://www.rodekruis.nl/wat-doen-wij/hulp-in-nederland/goed-voorbereid/wat-te-doen-bij-stroomuitval/",
+    "Warm blijven, brand voorkomen en buren helpen.",
+    "Rode Kruis",
+  ),
+  reserve: source(
+    "Eten en drinken voor een noodsituatie",
+    "https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/boodschappen-doen/moet-ik-een-noodpakket-met-eten-en-drinken-in-huis-hebben.aspx",
+    "Voorraad die zonder koeling en verwarming bruikbaar is.",
+    "Voedingscentrum",
+  ),
+  vitens: {
+    ...source(
+      "Drinkwater in uw noodpakket",
+      "https://www.vitens.nl/over-water/drinkwater-in-uw-noodpakket",
+      "Voorbeeldverdeling van water voor drinken en koken.",
+      "Vitens",
+    ),
+    area: "Voorlichting van Vitens, geen lokale leveringsgarantie",
+  },
+  operator: {
+    ...source(
+      "Langdurige stroomuitval",
+      "https://www.liander.nl/storingen-en-onderhoud/langdurige-stroomuitval",
+      "Algemene uitleg van een netbeheerder. Geen informatie over de duur op jouw adres.",
+      "Liander",
+    ),
+    area: "Verzorgingsgebied Liander",
+  },
+  resilience: source(
+    "Weerbaarheid",
+    "https://www.nctv.nl/onderwerpen/weerbaarheid",
+    "Achtergrond over maatschappelijke weerbaarheid.",
+    "NCTV",
+  ),
   drink: {
     ...source(
       "Drinkwater",
@@ -68,7 +155,7 @@ export const sources = {
   ),
   food: source(
     "Wat moet ik doen met mijn eten bij een stroomstoring?",
-    "https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/veilig-eten/wat-moet-ik-doen-met-het-eten-in-de-koelkast-of-vriezer-bij-een-stroomstoring.aspx",
+    "https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/veilig-eten/wat-moet-ik-doen-met-mijn-eten-in-de-koelkast-of-vriezer-bij-een-stroomstoring.aspx",
     "Meet de echte temperatuur en volg het advies per product.",
     "Voedingscentrum",
   ),
@@ -108,13 +195,27 @@ export function Cite({ id }: { id: keyof typeof sources }) {
     <a href={s.url} target="_blank" rel="noreferrer">
       {id === "rijk"
         ? "Bekijk het officiële noodpakket van de Rijksoverheid"
-        : s.org + " · " + s.title + " ↗"}
+        : s.org + " · " + s.title}
     </a>
   );
 }
 export function Knowledge() {
   return (
     <>
+      <h2>Waar komt de informatie vandaan?</h2>
+      <p>
+        <strong>Officieel advies</strong> herken je aan de bron bij het advies.
+        Gemeentegrenzen en gepubliceerde oefeningen zijn{" "}
+        <strong>openbare gegevens</strong>. Openstelling is onbekend tenzij de
+        overheid die bevestigt.
+      </p>
+      <p>
+        Een <strong>scenario</strong> is een gekozen voorbeeld. Een{" "}
+        <strong>schatting</strong> rekent met die keuzes. Hoe lang een echte
+        storing duurt blijft <strong>onbekend</strong>. De mensen, straat en
+        woning zijn met AI gemaakte <strong>beeldreconstructies</strong> van een
+        fictieve buurt.
+      </p>
       <h2>Zo werkt het model</h2>
       <p>
         Een uur is een rekenstap. De uitval begint op uur nul. Elke stap
@@ -130,7 +231,7 @@ export function Knowledge() {
         drinken en koken, plus je eigen schatting per dier. We verdelen het
         gebruik en drie porties per persoon gelijkmatig over de dag. Zeven dagen
         is een extrapolatie. De standaardverdeling is twee liter voor drinken en
-        één voor koken. <Cite id="drink" />. Bij gebruik van de kraan blijft de
+        één voor koken. <Cite id="vitens" />. Bij gebruik van de kraan blijft de
         reserve intact tot de ingestelde onderbreking. Minder druk betekent nog
         geen onderbreking. Spoelen (vijf keer zes liter), hygiëne (drie liter)
         en overig (één liter) zijn aparte rekenvoorbeelden per persoon per dag.

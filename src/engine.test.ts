@@ -96,20 +96,54 @@ test("network and phone have separate continuity", () => {
   expect(run(12, { pets: 2, petFood: 5 }).petRemaining).toBe(3);
 });
 test("four and six character lookups use only the public postcode fields", async () => {
-  const fetch = vi
-    .fn()
-    .mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        response: { docs: [{ postcode: "1012JS", gemeentecode: "0363" }] },
-      }),
-    });
+  const fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      response: { docs: [{ postcode: "1012JS", gemeentecode: "0363" }] },
+    }),
+  });
   vi.stubGlobal("fetch", fetch);
   try {
     for (const code of ["1012", "1012 JS"])
       expect(await lookup(code)).toBe("0363");
     expect(fetch.mock.calls[0][0]).toContain("q=1012*");
     expect(fetch.mock.calls[1][0]).toContain("q=1012JS&");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test("vijf personen, water voor het dier komt er apart bij", () => {
+  const s = run(0, { kids: 3, pets: 1, petWater: 1, water: 24 });
+  expect([s.peopleWater, s.peopleShort, s.need[3], s.cashAdvice]).toEqual([
+    45, 21, 24, 230,
+  ]);
+});
+test("zonder smartphone geen verbruik of waarschuwing voor een lege telefoon", () => {
+  const s = run(72, { noMobile: true, bank: 20 });
+  expect(s.bank).toBe(20);
+  expect(s.events.map((e) => e.key)).not.toContain("phone");
+});
+test("stroom terug betekent niet dat vaste verbinding terug is", () => {
+  expect(run(42, { restore: 36, fixed: false }).fixedOnline).toBe(false);
+});
+test("toont geen willekeurige gemeente bij een gedeeld postcodegebied", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        response: {
+          docs: [
+            { postcode: "1234AB", gemeentecode: "0363" },
+            { postcode: "1234CD", gemeentecode: "0344" },
+          ],
+        },
+      }),
+    }),
+  );
+  try {
+    await expect(lookup("1234")).rejects.toThrow("Meerdere gemeenten");
   } finally {
     vi.unstubAllGlobals();
   }

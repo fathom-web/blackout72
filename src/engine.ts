@@ -2,6 +2,12 @@ import { daylight, thermal } from "./environment";
 export const defaults = {
   adults: 2,
   kids: 0,
+  baby: false,
+  floor: 0,
+  lift: false,
+  noMobile: false,
+  coldMeds: false,
+  plan: false,
   pets: 0,
   animal: "Hond",
   petWater: 0.5,
@@ -60,7 +66,13 @@ export const scenarios = {
   "Landelijk gebied": { congestion: 12 },
   Appartement: { house: "Appartement", pressure: 1 },
   "Vrijstaande woning": { house: "Vrijstaand" },
-  "Voorbereid huishouden": { radio: true, torch: true, cells: true, bank: 80 },
+  "Voorbereid huishouden": {
+    radio: true,
+    torch: true,
+    cells: true,
+    bank: 80,
+    plan: true,
+  },
   "Zonder noodvoorraad": {
     water: 0,
     food: 0,
@@ -68,6 +80,7 @@ export const scenarios = {
     cash: 0,
     bank: 0,
     radio: false,
+    plan: false,
     backup: 0,
     torch: false,
     cells: false,
@@ -90,6 +103,7 @@ export function configure(base: Home, scenario: Scenario) {
     h.petFood = h.pets * 6;
     h.cash = h.adults * 70 + h.kids * 30;
   }
+  if (h.noMobile) h.phone = 0;
   return h;
 }
 export const fmt = (n: number) =>
@@ -190,6 +204,7 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
     .filter(
       (e) =>
         e.at <= hour &&
+        !(h.noMobile && ["bank", "phone"].includes(e.key)) &&
         (!(h.restore && e.at >= h.restore) ||
           ![
             "dark",
@@ -206,7 +221,7 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
   const grid = has("grid"),
     power = grid || !has("dark");
   const elapsed = left(Math.min(hour, h.restore || Infinity) - runtime);
-  const used = elapsed * h.phoneWatts;
+  const used = h.noMobile ? 0 : elapsed * h.phoneWatts;
   const bank = left(h.bank - used);
   const phone = left(h.phone - (left(used - h.bank) * 100) / 15);
   const water = left(h.water - (left(hour - drawStart) * daily) / 24),
@@ -219,6 +234,8 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
     h,
     hour,
     people,
+    peopleWater: people * 9,
+    peopleShort: left(people * 9 - h.water),
     cashAdvice: h.adults * 70 + h.kids * 30,
     events,
     grid,
@@ -236,7 +253,7 @@ export function simulate(base: Home, scenario: Scenario, hour: number) {
     demands,
     drawStart,
     petRemaining: left(h.petFood - (h.pets * hour) / 12),
-    fixedOnline: power && (grid || h.fixed),
+    fixedOnline: power && h.fixed,
     clinic: grid || hour < h.clinic,
     network: !has("signal"),
     sanitation:

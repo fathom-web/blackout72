@@ -28,7 +28,7 @@ export type Point = {
 const deventer = {
   town: "Deventer",
   published: "2026-10-27",
-  verified: "2026-12-12",
+  verified: "2026-12-13",
   type: "Pilot",
   activation: "Onbekend",
   purpose:
@@ -55,7 +55,7 @@ export const points: Point[] = [
   {
     town: "Hilversum",
     published: "2026-04-15",
-    verified: "2026-12-12",
+    verified: "2026-12-13",
     type: "Pilot",
     activation: "Onbekend",
     name: "Wijkcentrum De Geus",

@@ -48,7 +48,7 @@ export default function MapView({ code, choose }: LocationProps) {
             {
               id: "sea",
               type: "background",
-              paint: { "background-color": "#091828" },
+              paint: { "background-color": "#dfe7df" },
             },
             {
               id: "area",
@@ -58,10 +58,10 @@ export default function MapView({ code, choose }: LocationProps) {
                 "fill-color": [
                   "case",
                   ["==", ["get", "name"], highlight],
-                  "#fdb748",
-                  "#285477",
+                  "#a43e21",
+                  "#768168",
                 ],
-                "fill-outline-color": "#8ebbdc",
+                "fill-outline-color": "#f5f2ea",
               },
             },
           ],
@@ -108,8 +108,8 @@ export default function MapView({ code, choose }: LocationProps) {
       map.setPaintProperty("area", "fill-color", [
         "case",
         ["==", ["get", "name"], highlight],
-        "#fdb748",
-        "#285477",
+        "#a43e21",
+        "#768168",
       ]);
       if (town && !selected)
         map.jumpTo({ center: [town.x, town.y], zoom: layer === 5 ? 9 : 7 });

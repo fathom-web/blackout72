@@ -9,7 +9,7 @@ export function services(s: State) {
     ],
     [
       "Communicatie",
-      phone ? s.mobile : "Telefoon leeg",
+      h.noMobile ? "Geen smartphone" : phone ? s.mobile : "Telefoon leeg",
       "Bellen, 4G en 5G kunnen door drukte of beperkte noodvoeding wegvallen. Een volle accu garandeert geen bereik. Schrijf nummers op papier.",
     ],
     [
@@ -60,8 +60,12 @@ export function services(s: State) {
     ],
     [
       "Telefoon",
-      fmt(phone) + "% · " + fmt(bank) + " Wh reserve",
-      "Gebruik bepaalt de accuduur. Laad vooraf een powerbank op.",
+      h.noMobile
+        ? "Geen toestel"
+        : fmt(phone) + "% · " + fmt(bank) + " Wh reserve",
+      h.noMobile
+        ? "Leg een papieren lijst met contactafspraken klaar."
+        : "Gebruik bepaalt de accuduur. Laad vooraf een powerbank op.",
     ],
   ];
 }
