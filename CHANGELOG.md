@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## Animatie voorop · 14 december 2026
+
+De startknop op de homepage speelt de animatie weer direct af. Ervaar en #simulatie openen de animatie met een grote afspeelknop. De zeven leesstappen, afdruklijst en uitgebreide tijdlijn blijven apart bereikbaar. Er is een extra browsertest voor beginnen, pauzeren, verdergaan en de terugweg vanuit het verhaal en de afdruklijst.
+
 ## Stap voor stap · 14 december 2026
 
 De startpagina en Ervaar openen een verhaal in zeven stappen. Eén onderwerp per keer, grotere tekst en bediening in eigen tempo. Er is extra aandacht voor de hulp van buren en afspraken bij medische apparatuur. De nieuwe lijst voor op papier berekent water voor het gekozen aantal mensen en laat ruimte voor afspraken. De bewegende tijdlijn, check en het uitgebreide rapport blijven beschikbaar.

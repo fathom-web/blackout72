@@ -251,7 +251,7 @@ export default function Simulation({
   return (
     <div className={"experience " + (wide ? "wide" : "")}>
       {!wide && (
-        <a href="#simulatie" className="backToGuide">
+        <a href="#stap-voor-stap" className="backToGuide">
           Lees het stap voor stap
         </a>
       )}

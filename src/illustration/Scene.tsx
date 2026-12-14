@@ -51,8 +51,10 @@ function Strip({
   from,
   count,
   move,
+  simple,
   topic,
 }: {
+  simple?: boolean;
   topic: number | null;
   frame: Frame;
   from: number;
@@ -63,55 +65,74 @@ function Strip({
     { h } = s;
   const width = count * 220,
     y = from ? 265 : 320;
-  const labels = [
-    [
-      "Telefoon",
-      h.noMobile ? "Geen toestel" : s.percent + "%",
-      h.noMobile
-        ? "Niet in gebruik"
-        : s.bankLinked
-          ? (s.charging ? "Laadt" : "Vol") + " · " + fmt(s.bank) + " Wh"
-          : s.supply,
-    ],
-    [
-      "Verbinding",
-      s.network
-        ? s.mobile === "Mogelijk overbelast"
-          ? "Druk op 5G"
-          : s.mobile === "Bereik hersteld"
-            ? "Weer bereik"
-            : "Bereik"
-        : "Geen bereik",
-      (s.power ? (s.fixedOnline ? "Wifi aan" : "Alleen wifi") : "Wifi uit") +
-        (s.radioOn ? " · Radio" : ""),
-    ],
-    [
-      "Flessenwater",
-      fmt(s.water) + " liter",
-      s.flow === 3
-        ? "Kraan loopt"
-        : s.flow === 2
-          ? "Minder druk"
-          : s.flow
-            ? "Druppels"
-            : "Kraan droog",
-    ],
-    [
-      "Koeling",
-      Math.round(s.fridge) + " °C",
-      "Vriezer " + Math.round(s.freezer) + " °C",
-    ],
-    [
-      "Voorraad",
-      fmt(s.food) + (s.food === 1 ? " portie" : " porties"),
-      s.payment,
-    ],
-    [
-      "In huis",
-      Math.round(s.room) + " °C",
-      s.heating ? "Warmte aan" : "Warmte uit",
-    ],
-  ];
+  const labels = simple
+    ? [
+        ["Telefoon", h.noMobile ? "Geen toestel" : s.percent + "%"],
+        [
+          "Netwerk",
+          !s.network
+            ? "Geen bereik"
+            : s.mobile === "Mogelijk overbelast"
+              ? "Drukte"
+              : "Bereik",
+        ],
+        ["Water", fmt(s.water) + " liter"],
+        ["Koelkast", Math.round(s.fridge) + " °C"],
+        ["Eten", fmt(s.food) + (s.food === 1 ? " portie" : " porties")],
+        ["In huis", Math.round(s.room) + " °C"],
+      ]
+    : [
+        [
+          "Telefoon",
+          h.noMobile ? "Geen toestel" : s.percent + "%",
+          h.noMobile
+            ? "Niet in gebruik"
+            : s.bankLinked
+              ? (s.charging ? "Laadt" : "Vol") + " · " + fmt(s.bank) + " Wh"
+              : s.supply,
+        ],
+        [
+          "Verbinding",
+          s.network
+            ? s.mobile === "Mogelijk overbelast"
+              ? "Druk op 5G"
+              : s.mobile === "Bereik hersteld"
+                ? "Weer bereik"
+                : "Bereik"
+            : "Geen bereik",
+          (s.power
+            ? s.fixedOnline
+              ? "Wifi aan"
+              : "Alleen wifi"
+            : "Wifi uit") + (s.radioOn ? " · Radio" : ""),
+        ],
+        [
+          "Flessenwater",
+          fmt(s.water) + " liter",
+          s.flow === 3
+            ? "Kraan loopt"
+            : s.flow === 2
+              ? "Minder druk"
+              : s.flow
+                ? "Druppels"
+                : "Kraan droog",
+        ],
+        [
+          "Koeling",
+          Math.round(s.fridge) + " °C",
+          "Vriezer " + Math.round(s.freezer) + " °C",
+        ],
+        [
+          "Voorraad",
+          fmt(s.food) + (s.food === 1 ? " portie" : " porties"),
+          s.payment,
+        ],
+        [
+          "In huis",
+          Math.round(s.room) + " °C",
+          s.heating ? "Warmte aan" : "Warmte uit",
+        ],
+      ];
   return (
     <div className="still-life">
       <svg viewBox={`0 0 ${width} ${y + 28}`} aria-hidden="true">
@@ -171,7 +192,7 @@ function Strip({
           >
             <span>{name}</span>
             <strong>{value}</strong>
-            <span>{detail}</span>
+            {detail && <span>{detail}</span>}
           </button>
         ))}
       </div>
@@ -182,9 +203,11 @@ function Strip({
 export function Scene({
   s,
   reduced,
+  simple,
   focus,
   topic,
 }: {
+  simple?: boolean;
   topic: number | null;
   s: State;
   reduced: boolean;
@@ -201,13 +224,21 @@ export function Scene({
     <div className="spread" aria-label="De situatie thuis" role="group">
       <Strip
         frame={frame}
+        simple={simple}
         from={0}
         count={compact ? 3 : 6}
         move={focus}
         topic={topic}
       />
       {compact && (
-        <Strip frame={frame} from={3} count={3} move={focus} topic={topic} />
+        <Strip
+          frame={frame}
+          simple={simple}
+          from={3}
+          count={3}
+          move={focus}
+          topic={topic}
+        />
       )}
     </div>
   );

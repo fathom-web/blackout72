@@ -6,7 +6,7 @@ test("stap voor stap zonder instellingen, tijdsdruk of internet", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Bekijk het stap voor stap" }).click();
+  await page.getByRole("link", { name: "Lees het stap voor stap" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Drie dagen zonder stroom",
   );
@@ -66,11 +66,11 @@ test("stap voor stap zonder instellingen, tijdsdruk of internet", async ({
 });
 test("leesbaar bij kleine breedte en grotere tekst", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
-  await page.goto("/#simulatie");
+  await page.goto("/#stap-voor-stap");
   await page.locator(".walkTitle").waitFor();
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   for (const hash of [
-    "simulatie",
+    "stap-voor-stap",
     "simulatie/1",
     "simulatie/2",
     "simulatie/3",

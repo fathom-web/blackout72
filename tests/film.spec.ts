@@ -160,3 +160,40 @@ test("beide voorbeeldhuishoudens behouden gekozen winterweer en tijd", async ({
   await expect(page.locator(".masthead select")).toHaveValue("Winterkou");
   await expect(page.locator(".readouts")).toContainText("6 liter");
 });
+
+test("startpagina speelt na één klik de volledige animatie af", async ({
+  page,
+  context,
+}) => {
+  const errors = monitor(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start de animatie" }).click();
+  await expect(page).toHaveURL(/#simulatie$/);
+  const film = page.locator(".shortFilm");
+  const light = film.locator('[data-part="light"]');
+  await expect(film.locator(".readouts strong")).toHaveCount(6);
+  await expect(light).toHaveAttribute("opacity", "0");
+  const phone = film.locator(".readouts strong").first();
+  await expect(phone).not.toHaveText("100%");
+  await page.getByRole("button", { name: "Pauze" }).click();
+  const paused = await film.locator(".spread").innerHTML();
+  await page.waitForTimeout(300);
+  expect(await film.locator(".spread").innerHTML()).toEqual(paused);
+  await page.getByRole("button", { name: "Ga verder" }).click();
+  await expect.poll(() => film.locator(".spread").innerHTML()).not.toBe(paused);
+  await page.getByText("Lijst om af te drukken").click();
+  await page.getByRole("link", { name: "Bekijk de animatie" }).click();
+  await expect(light).toHaveAttribute("opacity", "0.19");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole("button", { name: "Start de animatie" }).press("Enter");
+  await expect(light).toHaveAttribute("opacity", "0");
+  await expect(phone).not.toHaveText("100%");
+  await page.getByText("Lees het stap voor stap").click();
+  await page.getByText("Begin het verhaal").click();
+  await page.getByRole("link", { name: "Bekijk de animatie" }).click();
+  await expect(film).toBeVisible();
+  expect(errors).toEqual([]);
+});

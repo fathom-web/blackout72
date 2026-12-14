@@ -17,7 +17,7 @@ export function useMedia(query: string) {
 export function usePlayback(
   initial: number,
   max: number,
-  save: (n: number) => void,
+  save?: (n: number) => void,
 ) {
   const [position, setPosition] = useState(initial);
   const cursor = useRef(initial);
@@ -25,7 +25,7 @@ export function usePlayback(
   const [speed, rate] = useState(1);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const move = (t: number) => {
-    if (Math.floor(t) !== Math.floor(cursor.current)) save(Math.floor(t));
+    if (Math.floor(t) !== Math.floor(cursor.current)) save?.(Math.floor(t));
     cursor.current = t;
     setPosition(t);
   };

@@ -5,8 +5,8 @@ test("configuratie, toetsenbord, rapport en offline herladen", async ({
   context,
 }) => {
   await page.goto("/");
-  await page.getByText("Bekijk het stap voor stap").click();
-  await page.getByText("Bekijk de bewegende tijdlijn").click();
+  await page.getByText("Start de animatie").click();
+  await page.getByText("Uitgebreide tijdlijn").click();
   await page
     .getByRole("link", { name: "Pas je huishouden en begintijd aan" })
     .click();
@@ -52,6 +52,7 @@ for (const width of [360, 768, 1440])
       "herstel",
       "huis",
       "simulatie",
+      "stap-voor-stap",
       "simulatie/3",
       "op-papier",
       "tijdlijn",
@@ -183,7 +184,7 @@ test("lichtschakelaar, wijklocaties en uitklapbaar schema", async ({
   await light.click();
   await expect(light).not.toBeChecked();
   await page.getByRole("link", { name: "Ervaar", exact: true }).click();
-  await page.getByText("Bekijk de bewegende tijdlijn").click();
+  await page.getByText("Uitgebreide tijdlijn").click();
   await page.getByRole("button", { name: "Wijk", exact: true }).click();
   await page.getByRole("button", { name: "In de winkel" }).click();
   await expect(
@@ -207,8 +208,8 @@ test("gezin · vijf personen, dier, plan en boodschappen ook offline op telefoon
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByText("Bekijk het stap voor stap").click();
-  await page.getByText("Bekijk de bewegende tijdlijn").click();
+  await page.getByText("Start de animatie").click();
+  await page.getByText("Uitgebreide tijdlijn").click();
   await page.getByRole("button", { name: "Start stroomuitval" }).click();
   await page.getByLabel("Ga naar een moment").selectOption("24");
   await expect(page.getByRole("slider")).toHaveValue("24");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Power } from "lucide-react";
+import { Play, ArrowUpRight, Power } from "lucide-react";
 import { Cite } from "./sources";
 
 const steps = [
@@ -21,19 +21,23 @@ export function Opening({ start }: { start: () => void }) {
     <>
       <section className="opening">
         <div className="lead">
-          <div className="eyebrow">Een verhaal in zeven stappen</div>
+          <div className="eyebrow">72 uur zonder stroom</div>
           <h1>
             Het licht gaat uit.
             <br />
             <em>En dan?</em>
           </h1>
           <p>
-            Wat gebeurt er thuis als de stroom drie dagen uitvalt? Lees wat je
+            Wat gebeurt er thuis als de stroom drie dagen uitvalt? Bekijk wat je
             nu al kunt doen, alleen of samen met iemand in de buurt.
           </p>
           <div className="entry">
             <a className="primary" href="#simulatie" onClick={start}>
-              Bekijk het stap voor stap <ArrowRight size={21} />
+              <Play size={21} fill="currentColor" aria-hidden /> Start de
+              animatie
+            </a>
+            <a className="under" href="#stap-voor-stap">
+              Lees het stap voor stap
             </a>
             <a className="under" href="#voorbereiding">
               Controleer jouw voorbereiding

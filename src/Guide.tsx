@@ -291,7 +291,9 @@ function Story({ step, people }: { step: number; people: number }) {
         </div>
         <div className="walkActions">
           {step > 0 && (
-            <a href={step === 1 ? "#simulatie" : "#simulatie/" + (step - 1)}>
+            <a
+              href={step === 1 ? "#stap-voor-stap" : "#simulatie/" + (step - 1)}
+            >
               <ArrowLeft aria-hidden />
               Terug
             </a>
@@ -313,8 +315,8 @@ function Story({ step, people }: { step: number; people: number }) {
           <Printer aria-hidden />
           Lijst om af te drukken
         </a>
-        <a href="#tijdlijn">Bekijk de bewegende tijdlijn</a>
-        {step > 0 && <a href="#simulatie">Opnieuw beginnen</a>}
+        <a href="#simulatie">Bekijk de animatie</a>
+        {step > 0 && <a href="#stap-voor-stap">Opnieuw beginnen</a>}
       </div>
       <div className="walkSource">
         Meer uitleg bij <Cite id={chapter.source} />
@@ -344,6 +346,9 @@ function Paper({ people }: { people: number }) {
   }, []);
   return (
     <div className="paperGuide">
+      <a className="paperFilm" href="#simulatie">
+        Bekijk de animatie
+      </a>
       <h1 ref={heading} tabIndex={-1}>
         Wat kan ik vandaag regelen?
       </h1>
@@ -390,7 +395,7 @@ function Paper({ people }: { people: number }) {
         Doe de 72-uurscheck <ArrowRight aria-hidden />
       </a>
       <p>
-        <a href="#simulatie">Terug naar het verhaal</a>
+        <a href="#stap-voor-stap">Terug naar het verhaal</a>
       </p>
     </div>
   );

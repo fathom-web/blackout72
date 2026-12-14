@@ -19,7 +19,7 @@ function commentary(s: State): Message {
         ]
       : [
           "Het licht gaat uit.",
-          "De router en de koeling stoppen. De kraan kan nog water geven.",
+          "De wifi en de koelkast vallen uit. Er kan nog water uit de kraan komen.",
           "power",
         ];
   if (t >= 72 && t < 73)
@@ -108,7 +108,7 @@ function commentary(s: State): Message {
             ]
           : [
               "Het licht gaat uit.",
-              "De router en de koeling stoppen. De kraan kan nog water geven.",
+              "De wifi en de koelkast vallen uit. Er kan nog water uit de kraan komen.",
               "power",
             ];
       case "bank":

@@ -1149,3 +1149,4 @@ button + .primary {
     min-height: 10mm;
   }
 }
+.opening .entry .primary{justify-content:center;gap:.7em;font-size:1.13rem}

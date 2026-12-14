@@ -21,6 +21,7 @@ import "./paper.css";
 import { defaults, names, simulate, fmt, type Scenario } from "./engine";
 import { Setup } from "./Setup";
 import { Local } from "./Local";
+const Film = lazy(() => import("./Film"));
 const Guide = lazy(() => import("./Guide"));
 
 const Simulation = lazy(() => import("./Simulation"));
@@ -30,7 +31,8 @@ const Report = lazy(() =>
 import { Knowledge } from "./sources";
 const routes = {
   home: "Home",
-  simulatie: "Drie dagen zonder stroom",
+  simulatie: "Animatie · Drie dagen zonder stroom",
+  "stap-voor-stap": "Drie dagen zonder stroom",
   tijdlijn: "Simulatie",
   "op-papier": "Mijn lijst voor drie dagen",
   omgeving: "Mijn omgeving",
@@ -48,7 +50,7 @@ const routes = {
 };
 type Route = keyof typeof routes;
 function route(hash: string) {
-  if (/^simulatie\/[1-7]$/.test(hash)) return "simulatie";
+  if (/^simulatie\/[1-7]$/.test(hash)) return "stap-voor-stap";
   return Object.hasOwn(routes, hash) ? (hash as Route) : "home";
 }
 const links = [
@@ -70,7 +72,8 @@ function initial<T>(key: string, fallback: T): T {
 function App() {
   const [hash, show] = useState(() => location.hash.slice(1)),
     page = route(hash),
-    [menu, toggle] = useState(false);
+    [menu, toggle] = useState(false),
+    [autoplay, setAutoplay] = useState(false);
   const [home, update] = useState(() => ({
       ...defaults,
       ...initial("home", defaults),
@@ -103,6 +106,7 @@ function App() {
   useEffect(() => {
     function navigate() {
       show(location.hash.slice(1));
+      if (location.hash !== "#simulatie") setAutoplay(false);
       toggle(false);
       window.scrollTo(0, 0);
       document.querySelector("main")?.focus({ preventScroll: true });
@@ -217,13 +221,10 @@ function App() {
       <main id="inhoud" tabIndex={-1}>
         <Suspense fallback="Laden…">
           {page === "home" ? (
-            <Opening
-              start={() => {
-                jump(0);
-                change(names[0]);
-              }}
-            />
-          ) : page === "simulatie" || page === "op-papier" ? (
+            <Opening start={() => setAutoplay(true)} />
+          ) : page === "simulatie" ? (
+            <Film home={ready ? home : defaults} autoplay={autoplay} />
+          ) : page === "stap-voor-stap" || page === "op-papier" ? (
             <div className="wrap reading">
               <Guide
                 paper={page === "op-papier"}

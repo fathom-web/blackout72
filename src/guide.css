@@ -256,3 +256,9 @@
 .paperCount output {
   min-width: min(100%, 7em);
 }
+.paperFilm {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 0.6em;
+}
