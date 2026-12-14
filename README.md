@@ -8,14 +8,17 @@ Een onafhankelijk Nederlands voorlichtingsproject van NOVYX FORGE. De fictieve w
 
 ## In vijf minuten
 
-1. Kies **Ervaar de eerste 72 uur** en **[Start stroomuitval](https://fathom-web.github.io/blackout72/#simulatie)**. Op een klein scherm heet de knop **Start**. Drie dagen duren 90 seconden bij 1×. Tik op een tekening om te pauzeren en de uitleg te lezen. Kies een uur, een gebeurtenis of een snelheid van 0,5× tot 8×. Onderzoek ook de wijk, je woning en je voorraden. In Vergelijken kun je twee huishoudens dezelfde storing laten ervaren.
+1. Kies **[Bekijk het stap voor stap](https://fathom-web.github.io/blackout72/#simulatie)**. Volg het voorbeeld van Ria in zeven korte stappen. Er is geen tijdslimiet. Met **Terug** en **Volgende** bepaal je zelf het tempo. Op de [lijst voor op papier](https://fathom-web.github.io/blackout72/#op-papier) kun je met min en plus het aantal mensen aanpassen. Er is plaats om met de hand afspraken op te schrijven.
 2. **Bereid je voor** toont de 72-uurscheck. Pas het voorbeeld aan. Kijk wat er voor mensen nodig is en wat er apart voor dieren bijkomt. Via **Mijn noodpakket** maak je een boodschappenlijst met eigen aanvullingen, houdbaarheidsdata en opmerkingen.
 3. Kies **In je buurt** voor de gemeente, veiligheidsregio en radiofrequenties. Met enkel de gemeentelijst blijft je keuze lokaal. Een zoekopdracht met postcode gaat naar PDOK. De drie kaartpunten tonen alleen historische oefeningen.
 4. Maak een noodplan, bespreek het met buren en druk je [rapport](https://fathom-web.github.io/blackout72/#rapport) af op A4. Je kunt ook het lege plan afdrukken en samen op papier invullen. Kies voor pdf in de afdrukdialoog als je browser dit ondersteunt.
 
 Na de eerste volledige download staat de datum van de offline kopie onderaan. Afspraken, voorraden en de gemeentekeuze staan in deze browser. Gebruik **Over Blackout 72 → Wis mijn invoer op dit apparaat** op een gedeeld toestel. De straatbeelden zijn illustratieve reconstructies van een fictieve buurt. De bewegende voorwerpen zijn eigen SVG-tekeningen.
 
-## De simulatie lezen
+## De bewegende tijdlijn
+
+Kies [Bekijk de bewegende tijdlijn](https://fathom-web.github.io/blackout72/#tijdlijn) voor de uitgebreide simulatie. Kies **Start stroomuitval**. Op een klein scherm heet de knop **Start**. Drie dagen duren 90 seconden bij 1×. Tik op een tekening om te pauzeren en de uitleg te lezen. Kies een uur, een gebeurtenis of een snelheid van 0,5× tot 8×. Onderzoek ook de wijk, je woning en je voorraden. In Vergelijken kun je twee huishoudens dezelfde storing laten ervaren.
+
 
 - Standaard gebruik je direct flessenwater. Kies **Kraan blijft werken** om de voorraad te bewaren of **Geen kraanwater** om pas bij de voorbeeldonderbreking flessen aan te spreken. Met **Instellingen → Scenarioaannames** bepaal je in de regionale simulatie zelf de momenten van verminderde druk, druppelen, uitval en herstel. Zulke tijden zeggen niets over je postcode.
 - De telefoon gebruikt eerst de eigen accu. Bij 20% springt de powerbank bij, tenzij je direct aansluiten kiest. Huisvoeding kan het verbruik overnemen. Klik op de telefoon voor de energiebron en de resterende Wh.

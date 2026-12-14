@@ -5,7 +5,8 @@ test("configuratie, toetsenbord, rapport en offline herladen", async ({
   context,
 }) => {
   await page.goto("/");
-  await page.getByText("Ervaar de eerste 72 uur").click();
+  await page.getByText("Bekijk het stap voor stap").click();
+  await page.getByText("Bekijk de bewegende tijdlijn").click();
   await page
     .getByRole("link", { name: "Pas je huishouden en begintijd aan" })
     .click();
@@ -51,6 +52,9 @@ for (const width of [360, 768, 1440])
       "herstel",
       "huis",
       "simulatie",
+      "simulatie/3",
+      "op-papier",
+      "tijdlijn",
       "rapport",
       "omgeving",
       "kennisbank",
@@ -90,7 +94,7 @@ test("officiële checklist op alle voorbereidingsroutes", async ({ page }) => {
 });
 test("mobiele tijdlijn, uitval, gebeurtenis en object", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Start stroomuitval");
@@ -158,7 +162,7 @@ test("postcodefout en officiële link op de startpagina", async ({ page }) => {
 test("vergelijking gebruikt beide scenario’s en handmatige voorraad", async ({
   page,
 }) => {
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   await page.getByRole("button", { name: "Vergelijken" }).click();
   await page.getByLabel("A · huidig").selectOption("Winterkou");
   await page.getByLabel("B · vergelijking").selectOption("Zomerhitte");
@@ -179,6 +183,7 @@ test("lichtschakelaar, wijklocaties en uitklapbaar schema", async ({
   await light.click();
   await expect(light).not.toBeChecked();
   await page.getByRole("link", { name: "Ervaar", exact: true }).click();
+  await page.getByText("Bekijk de bewegende tijdlijn").click();
   await page.getByRole("button", { name: "Wijk", exact: true }).click();
   await page.getByRole("button", { name: "In de winkel" }).click();
   await expect(
@@ -202,7 +207,8 @@ test("gezin · vijf personen, dier, plan en boodschappen ook offline op telefoon
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByText("Ervaar de eerste 72 uur").click();
+  await page.getByText("Bekijk het stap voor stap").click();
+  await page.getByText("Bekijk de bewegende tijdlijn").click();
   await page.getByRole("button", { name: "Start stroomuitval" }).click();
   await page.getByLabel("Ga naar een moment").selectOption("24");
   await expect(page.getByRole("slider")).toHaveValue("24");
@@ -280,7 +286,7 @@ test("alleenwonende oudere · lift en afspraken zonder smartphone", async ({
 test("appartement en afdrukken van een leeg noodplan zonder formulier", async ({
   page,
 }) => {
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   await page.locator(".simtop select").selectOption("Appartement");
   await page.getByRole("button", { name: "Water", exact: true }).click();
   await page.getByRole("slider").press("ArrowRight");

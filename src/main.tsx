@@ -21,6 +21,8 @@ import "./paper.css";
 import { defaults, names, simulate, fmt, type Scenario } from "./engine";
 import { Setup } from "./Setup";
 import { Local } from "./Local";
+const Guide = lazy(() => import("./Guide"));
+
 const Simulation = lazy(() => import("./Simulation"));
 const Report = lazy(() =>
   import("./Simulation").then((m) => ({ default: m.Report })),
@@ -28,7 +30,9 @@ const Report = lazy(() =>
 import { Knowledge } from "./sources";
 const routes = {
   home: "Home",
-  simulatie: "Simulatie",
+  simulatie: "Drie dagen zonder stroom",
+  tijdlijn: "Simulatie",
+  "op-papier": "Mijn lijst voor drie dagen",
   omgeving: "Mijn omgeving",
   voorbereiding: "Jouw 72-uurscheck",
   pakket: "Mijn noodpakket",
@@ -43,8 +47,8 @@ const routes = {
   rapport: "Mijn voorbereidingsrapport",
 };
 type Route = keyof typeof routes;
-function route() {
-  const hash = location.hash.slice(1);
+function route(hash: string) {
+  if (/^simulatie\/[1-7]$/.test(hash)) return "simulatie";
   return Object.hasOwn(routes, hash) ? (hash as Route) : "home";
 }
 const links = [
@@ -64,7 +68,8 @@ function initial<T>(key: string, fallback: T): T {
   }
 }
 function App() {
-  const [page, show] = useState(route),
+  const [hash, show] = useState(() => location.hash.slice(1)),
+    page = route(hash),
     [menu, toggle] = useState(false);
   const [home, update] = useState(() => ({
       ...defaults,
@@ -97,7 +102,7 @@ function App() {
   }, [home, code, scenario, hour, book, confirmed]);
   useEffect(() => {
     function navigate() {
-      show(route());
+      show(location.hash.slice(1));
       toggle(false);
       window.scrollTo(0, 0);
       document.querySelector("main")?.focus({ preventScroll: true });
@@ -139,7 +144,7 @@ function App() {
   }
   const setup = { code, choose, home, update: revise };
   const prep = { home, update: revise, book, write, confirmed, mark, code };
-  const playing = page === "simulatie" || page === "huis";
+  const playing = page === "tijdlijn" || page === "huis";
   useEffect(() => {
     document.title =
       page === "home"
@@ -175,7 +180,11 @@ function App() {
               <a
                 key={k}
                 href={"#" + k}
-                aria-current={page === k ? "page" : undefined}
+                aria-current={
+                  page === k || (k === "simulatie" && page === "tijdlijn")
+                    ? "page"
+                    : undefined
+                }
                 onClick={() => toggle(false)}
               >
                 {k === "plan" && <NotebookPen size={18} />}
@@ -214,6 +223,18 @@ function App() {
                 change(names[0]);
               }}
             />
+          ) : page === "simulatie" || page === "op-papier" ? (
+            <div className="wrap reading">
+              <Guide
+                paper={page === "op-papier"}
+                step={Number(hash.split("/")[1] ?? 0)}
+                people={
+                  confirmed.some((k) => k === "adults" || k === "kids")
+                    ? Math.max(1, home.adults + home.kids)
+                    : 1
+                }
+              />
+            </div>
           ) : (
             <div className={playing ? "wrap content living" : "wrap content"}>
               <div className="pageTitle">
@@ -254,7 +275,7 @@ function App() {
                       {ready ? (
                         <a
                           className="primary"
-                          href="#simulatie"
+                          href="#tijdlijn"
                           onClick={() => {
                             jump(0);
                             change(names[0]);

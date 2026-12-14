@@ -13,7 +13,7 @@ test("één klok voor illustratie, tekst, pauze, tempo en opnieuw beginnen", asy
   page,
 }) => {
   const errors = monitor(page);
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const film = page.locator(".spread");
@@ -70,7 +70,7 @@ test("terugspoelen herstelt de hele tekening en de gekozen externe omstandighede
   page,
 }) => {
   const errors = monitor(page);
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   const scenario = page.locator(".masthead select");
   await scenario.selectOption("Geen kraanwater");
   const seek = page.getByLabel("Ga naar een moment");
@@ -117,7 +117,7 @@ test("offline afspelen, toetsenbord en minder beweging op een kleine telefoon", 
   const errors = monitor(page);
   await page.setViewportSize({ width: 320, height: 698 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   await page.getByRole("slider").waitFor();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
@@ -144,7 +144,7 @@ test("offline afspelen, toetsenbord en minder beweging op een kleine telefoon", 
 test("beide voorbeeldhuishoudens behouden gekozen winterweer en tijd", async ({
   page,
 }) => {
-  await page.goto("/#simulatie");
+  await page.goto("/#tijdlijn");
   await page.locator(".masthead select").selectOption("Winterkou");
   await page.getByRole("button", { name: "Vergelijken", exact: true }).click();
   await page

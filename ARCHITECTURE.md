@@ -1,5 +1,8 @@
 # Architectuur
 
+- Guide.tsx biedt via #simulatie en #simulatie/1 tot en met /7 een eenvoudig verhaal met vaste leesmomenten. De browsergeschiedenis werkt per stap. Het fictieve huishouden gebruikt de simulatieberekeningen en dezelfde SVG-tekeningen. De uitgebreide simulatie blijft bereikbaar via #tijdlijn.
+- #op-papier begint bij één persoon of het ingevoerde aantal bewoners. Het aanpassen van het aantal op de afdruk verandert het huishoudprofiel niet. De afdruk bevat geen persoonsgegevens uit het noodplan. De lijst is een eerste geheugensteun. Test begrijpelijkheid en leesbaarheid ook met mensen die weinig digitale ervaring hebben.
+
 Vite bouwt een statische React-app met TypeScript. Hashroutes werken zonder serverherleiding. main.tsx beheert de navigatie en de lokale toestand. De Nederlandstalige teksten staan in de weergaven, het bronregister en de scenario-uitleg. Voor vertaling moeten deze teksten en de zichtbare scenarionamen nog naar taalbestanden worden verplaatst. De rekenstappen hebben geen DOM of netwerk nodig.
 
 - engine.ts past scenario-instellingen toe, sorteert gebeurtenissen op tijd en berekent de toestand voor een gekozen uur. React bewaart alleen de invoer. domains.ts beschrijft effecten en handelingsopties.

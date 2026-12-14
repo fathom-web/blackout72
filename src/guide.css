@@ -1,0 +1,258 @@
+.reading {
+  width: min(90%, 1250px);
+  font-size: clamp(1.2rem, 1.58vw, 1.45rem);
+  line-height: 1.55;
+  padding: clamp(2rem, 5vw, 5rem) 0;
+  overflow-wrap: anywhere;
+}
+.reading :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 550;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.reading h1 {
+  font-size: clamp(2.5rem, 4.2vw, 4.3rem);
+  margin: 0.4em 0 0;
+}
+.walkTitle h1:focus {
+  outline: none;
+}
+.walkPage {
+  display: grid;
+  grid-template-columns: 1fr 1.16fr;
+  grid-template-areas: "title picture" "body picture" "actions picture";
+  column-gap: 5%;
+  align-items: center;
+}
+.walkTitle {
+  grid-area: title;
+}
+.walkStep {
+  font-size: 1.1rem;
+  color: #87341b;
+  font-weight: 690;
+}
+.storyPicture {
+  grid-area: picture;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.walkBody {
+  grid-area: body;
+}
+.walkBody p {
+  margin: 1em 0 0;
+}
+.walkTip {
+  border-left: 4px solid var(--amber);
+  padding-left: 1em;
+}
+.walkTip strong {
+  display: block;
+}
+.walkActions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 1.3em;
+  flex-wrap: wrap;
+  margin-top: 1.6em;
+}
+.reading .primary,
+.walkActions a {
+  display: inline-flex;
+  gap: 0.55em;
+  align-items: center;
+  min-height: 3em;
+  font-size: 1em;
+  font-weight: 640;
+  margin: 0;
+}
+.reading .primary {
+  padding: 0.68em 1.25em;
+}
+.walkLinks {
+  margin-top: clamp(2rem, 5vw, 4rem);
+  padding: 1em 0 0.4em;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 0.3em 2em;
+  flex-wrap: wrap;
+}
+.walkLinks a,
+.walkSource a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+.walkLinks,
+.walkSource {
+  font-size: 1.125rem;
+}
+.walkSource {
+  color: var(--soft);
+}
+.walk .paperList {
+  display: none;
+}
+.paperGuide {
+  max-width: 39em;
+  margin: auto;
+}
+.paperGuide p,
+.paperGuide ul {
+  margin: 1em 0;
+}
+.paperGuide h2,
+.paperGuide h3 {
+  margin: 1.5em 0 0.5em;
+}
+.paperGuide li {
+  margin: 0.5em 0;
+}
+.paperGuide .writeHere {
+  border-bottom: 1px solid #83877e;
+  padding-bottom: 1em;
+}
+@media (max-width: 59rem) {
+  .reading {
+    max-width: 34em;
+    padding: 1.35em 0;
+  }
+  .walkPage {
+    grid-template-columns: 100%;
+    grid-template-areas: "title" "picture" "body" "actions";
+  }
+  .storyPicture {
+    margin-top: 1.1em;
+  }
+  .reading h1 {
+    font-size: clamp(2rem, 6.8vw, 3rem);
+    margin: 0.25em 0 0;
+  }
+  .walkActions {
+    justify-content: space-between;
+    margin-top: 1.15em;
+    gap: 0.4em;
+  }
+  .walkActions .primary {
+    padding: 0.6em 0.9em;
+  }
+  .walkLinks {
+    display: block;
+    margin-top: 1.3em;
+  }
+  .walkLinks a {
+    display: flex;
+    width: fit-content;
+  }
+}
+@media (max-width: 32rem) {
+  .reading {
+    font-size: 1.18rem;
+    line-height: 1.48;
+    padding-top: 1em;
+  }
+  .walkActions .primary {
+    flex-grow: 1;
+  }
+  .walkBody p {
+    margin-top: 0.85em;
+  }
+  .walkTip {
+    padding-left: 0.7em;
+  }
+  .storyPicture {
+    margin-top: 0.8em;
+  }
+}
+@media print {
+  .reading {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .walk > :not(.paperList),
+  .paperGuide > :not(.paperList) {
+    display: none !important;
+  }
+  .paperGuide {
+    max-width: none;
+  }
+  .reading .paperList {
+    display: block;
+    font:
+      14pt/1.3 "Inter Variable",
+      sans-serif;
+  }
+  .reading .paperList h2 {
+    margin: 0 0 4mm;
+    font-size: 24pt;
+  }
+  .reading .paperList h3 {
+    font-size: 19pt;
+    margin: 5mm 0;
+  }
+  .reading .paperList li {
+    margin: 2mm 0;
+  }
+  .reading .paperList p {
+    margin: 4mm 0;
+  }
+  .reading .paperList .writeHere {
+    border-bottom: 1px solid black;
+    padding-bottom: 11mm;
+    break-inside: avoid;
+  }
+  .reading .paperList p:last-child {
+    font-size: 11pt;
+  }
+}
+.paperGuide h1:focus {
+  outline: none;
+}
+.paperCount > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin: 0.75em 0;
+  flex-wrap: wrap;
+}
+.paperCount button {
+  min-width: 54px;
+  min-height: 54px;
+  justify-content: center;
+}
+.paperCount output {
+  min-width: 7em;
+  text-align: center;
+}
+.paperCount button:disabled {
+  color: #777;
+  background: #eee;
+}
+.walkPage {
+  border: 0;
+  padding: 0;
+}
+.walkSource a {
+  display: inline;
+}
+.walkActions a,
+.walkLinks a,
+.reading button,
+.reading .primary {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.walkActions svg,
+.walkLinks svg,
+.reading button svg {
+  flex-shrink: 0;
+}
+.paperCount output {
+  min-width: min(100%, 7em);
+}

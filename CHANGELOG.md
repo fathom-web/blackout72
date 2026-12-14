@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## Stap voor stap · 14 december 2026
+
+De startpagina en Ervaar openen een verhaal in zeven stappen. Eén onderwerp per keer, grotere tekst en bediening in eigen tempo. Er is extra aandacht voor de hulp van buren en afspraken bij medische apparatuur. De nieuwe lijst voor op papier berekent water voor het gekozen aantal mensen en laat ruimte voor afspraken. De bewegende tijdlijn, check en het uitgebreide rapport blijven beschikbaar.
+
 ## 3.1.0 · De levende infographic · 13 december 2026
 
 Een gezamenlijke afspeelklok stuurt het getekende huishouden, de tijdlijn, de uitleg en de vergelijking. Nieuwe mobiele compositie, afspelen na één druk, pauze, snelheden, stappen en terugspoelen. De wijk en de woning blijven beschikbaar. Het eindoverzicht brengt bezoekers naar hun persoonlijke voorbereiding.

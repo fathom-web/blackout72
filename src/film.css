@@ -612,3 +612,9 @@
     max-width: 41%;
   }
 }
+.backToGuide {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  font-size: 1.125rem;
+}

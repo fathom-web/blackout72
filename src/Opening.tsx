@@ -21,20 +21,19 @@ export function Opening({ start }: { start: () => void }) {
     <>
       <section className="opening">
         <div className="lead">
-          <div className="eyebrow">Een interactief verhaal</div>
+          <div className="eyebrow">Een verhaal in zeven stappen</div>
           <h1>
             Het licht gaat uit.
             <br />
             <em>En dan?</em>
           </h1>
           <p>
-            Geen stroom. Geen wifi. Misschien geen verwarming of water uit de
-            kraan. Ontdek wat 72 uur zonder stroom voor jou betekent en hoe je
-            je voorbereidt.
+            Wat gebeurt er thuis als de stroom drie dagen uitvalt? Lees wat je
+            nu al kunt doen, alleen of samen met iemand in de buurt.
           </p>
           <div className="entry">
             <a className="primary" href="#simulatie" onClick={start}>
-              Ervaar de eerste 72 uur <ArrowRight size={21} />
+              Bekijk het stap voor stap <ArrowRight size={21} />
             </a>
             <a className="under" href="#voorbereiding">
               Controleer jouw voorbereiding
