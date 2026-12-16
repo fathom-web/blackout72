@@ -21,15 +21,14 @@ export function Opening({ start }: { start: () => void }) {
     <>
       <section className="opening">
         <div className="lead">
-          <div className="eyebrow">72 uur zonder stroom</div>
+          <div className="eyebrow">Langdurige stroomuitval</div>
           <h1>
-            Het licht gaat uit.
-            <br />
-            <em>En dan?</em>
+            72 uur zonder stroom: wat betekent dat voor jou?
           </h1>
           <p>
-            Wat gebeurt er thuis als de stroom drie dagen uitvalt? Bekijk wat je
-            nu al kunt doen, alleen of samen met iemand in de buurt.
+            Wat verandert er als thuis de stroom uitvalt? Bekijk de gevolgen in
+            een animatie van drie dagen. Ontdek hoe je jezelf en anderen kunt
+            voorbereiden.
           </p>
           <div className="entry">
             <a className="primary" href="#simulatie" onClick={start}>
@@ -68,9 +67,9 @@ export function Opening({ start }: { start: () => void }) {
           <figcaption>Beeldreconstructie</figcaption>
         </figure>
       </section>
-      <section className="wrap steps">
+      <section className="wrap steps" aria-labelledby="prepare-heading">
         <div className="chapter">
-          <h2>Zo bereid je je voor</h2>
+          <h2 id="prepare-heading">Zo bereid je je voor</h2>
           <a href="https://www.denkvooruit.nl/">
             De drie stappen van Denk vooruit <ArrowUpRight size={17} />
           </a>
@@ -100,6 +99,7 @@ export function Opening({ start }: { start: () => void }) {
             kies je zelf het tijdstip, je voorraden en wat er in de buurt
             gebeurt. <Cite id="kit" />
           </p>
+          <a className="why-source" href="https://www.denkvooruit.nl/">Meer informatie op Denk vooruit <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
       </section>
     </>

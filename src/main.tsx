@@ -18,6 +18,7 @@ import "./living.css";
 
 import "./cinema.css";
 import "./paper.css";
+import "./public-information.css";
 import { defaults, names, simulate, fmt, type Scenario } from "./engine";
 import { Setup } from "./Setup";
 import { Local } from "./Local";
@@ -179,7 +180,8 @@ function App() {
             <span className="ring" />
             UT<span className="number">72</span>
           </a>
-          <nav aria-label="Hoofdmenu" className={menu ? "open" : ""}>
+          <span className="public-label">Onafhankelijke voorlichting over stroomuitval</span>
+          <nav id="hoofdmenu" aria-label="Hoofdmenu" className={menu ? "open" : ""}>
             {links.map(([k, label]) => (
               <a
                 key={k}
@@ -199,10 +201,12 @@ function App() {
           <button
             className="hamb"
             aria-label="Menu"
+            aria-controls="hoofdmenu"
             aria-expanded={menu}
             onClick={() => toggle(!menu)}
           >
             {menu ? <X /> : <Menu />}
+            <span>Menu</span>
           </button>
         </div>
       </header>
